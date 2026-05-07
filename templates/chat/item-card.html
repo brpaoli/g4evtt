@@ -1,0 +1,17 @@
+{{! templates/chat/item-card.html }}
+<div class="gurps4e-item-card">
+  <div class="item-card-header">
+    <img src="{{item.img}}" class="item-card-img" />
+    <div>
+      <div class="item-card-name">{{item.name}}</div>
+      <div class="item-card-type">{{item.type}}</div>
+    </div>
+  </div>
+  <div class="item-card-body">
+    {{#if system.descricao}}<p>{{system.descricao}}</p>{{/if}}
+    {{#if system.pontos}}<p><strong>Pontos:</strong> {{system.pontos}}</p>{{/if}}
+    {{#if system.dano}}<p><strong>Dano:</strong> {{system.dano}}</p>{{/if}}
+    {{#if system.custo}}<p><strong>Custo:</strong> ${{system.custo}}</p>{{/if}}
+    {{#if system.colegio}}<p><strong>Colégio:</strong> {{system.colegio}} | <strong>Mana:</strong> {{system.custo_mana}}</p>{{/if}}
+  </div>
+</div>

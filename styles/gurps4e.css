@@ -1,0 +1,591 @@
+/* ============================================================
+   GURPS 4ª Edição — Foundry VTT Stylesheet
+   ============================================================ */
+
+:root {
+  --gurps-bg:        #1a1208;
+  --gurps-surface:   #231a0e;
+  --gurps-panel:     #2d2010;
+  --gurps-border:    #5a3e1b;
+  --gurps-gold:      #c8922a;
+  --gurps-gold-lt:   #e8b84a;
+  --gurps-text:      #f0e0c0;
+  --gurps-muted:     #a08060;
+  --gurps-red:       #c04030;
+  --gurps-green:     #4a8040;
+  --gurps-blue:      #3060a0;
+  --gurps-radius:    4px;
+}
+
+/* ---- Fonte base ---- */
+.gurps4e-sheet,
+.gurps4e-item-sheet {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  background: var(--gurps-bg);
+  color: var(--gurps-text);
+  font-size: 13px;
+}
+
+/* ============================================================
+   CABEÇALHO DA FICHA
+   ============================================================ */
+.gurps4e-sheet .sheet-header {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: linear-gradient(135deg, #2d1a05 0%, #4a2e0a 50%, #2d1a05 100%);
+  border-bottom: 2px solid var(--gurps-gold);
+}
+
+.gurps4e-sheet .profile-img {
+  width: 72px;
+  height: 72px;
+  border: 2px solid var(--gurps-gold);
+  border-radius: var(--gurps-radius);
+  object-fit: cover;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.gurps4e-sheet .header-fields {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gurps4e-sheet .header-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.gurps4e-sheet .field-label {
+  font-size: 10px;
+  color: var(--gurps-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.gurps4e-sheet .field-input {
+  flex: 1;
+  min-width: 80px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--gurps-border);
+  color: var(--gurps-text);
+  padding: 3px 6px;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  border-radius: var(--gurps-radius);
+}
+.gurps4e-sheet .field-input.name-input {
+  font-size: 16px;
+  color: var(--gurps-gold-lt);
+}
+.gurps4e-sheet .field-input.field-small {
+  max-width: 50px;
+  flex: none;
+  text-align: center;
+}
+.gurps4e-sheet .field-input:focus { outline: none; border-color: var(--gurps-gold); }
+
+/* Barra de Pontos */
+.gurps4e-sheet .pts-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  border-top: 1px solid var(--gurps-border);
+}
+.gurps4e-sheet .pts-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.gurps4e-sheet .pts-label {
+  font-size: 9px;
+  color: var(--gurps-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.gurps4e-sheet .pts-value {
+  font-family: monospace;
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--gurps-gold-lt);
+}
+.gurps4e-sheet .pts-input {
+  width: 55px;
+  background: rgba(0,0,0,0.5);
+  border: 1px solid var(--gurps-border);
+  color: var(--gurps-gold-lt);
+  text-align: center;
+  font-family: monospace;
+  font-size: 15px;
+  font-weight: bold;
+  border-radius: var(--gurps-radius);
+  padding: 1px 2px;
+}
+.gurps4e-sheet .pts-green { color: #80c040 !important; }
+.gurps4e-sheet .pts-red   { color: var(--gurps-red) !important; }
+.gurps4e-sheet .pts-over  { color: var(--gurps-red) !important; }
+.gurps4e-sheet .pts-highlight { background: rgba(200,146,42,0.1); padding: 2px 6px; border-radius: 3px; border: 1px solid var(--gurps-border); }
+
+/* ============================================================
+   ABAS
+   ============================================================ */
+.gurps4e-sheet .sheet-tabs {
+  display: flex;
+  background: var(--gurps-surface);
+  border-bottom: 1px solid var(--gurps-border);
+  padding: 0 4px;
+  flex-wrap: wrap;
+}
+.gurps4e-sheet .sheet-tabs .item {
+  padding: 7px 12px;
+  font-size: 11px;
+  color: var(--gurps-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.gurps4e-sheet .sheet-tabs .item:hover { color: var(--gurps-gold); }
+.gurps4e-sheet .sheet-tabs .item.active { color: var(--gurps-gold-lt); border-bottom-color: var(--gurps-gold); }
+
+.gurps4e-sheet .sheet-body {
+  padding: 0;
+  overflow-y: auto;
+}
+.gurps4e-sheet .tab { display: none; padding: 10px; }
+.gurps4e-sheet .tab.active { display: block; }
+
+/* ============================================================
+   ABA ATRIBUTOS
+   ============================================================ */
+.gurps4e-sheet .attrs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.gurps4e-sheet .attr-section {
+  background: var(--gurps-panel);
+  border: 1px solid var(--gurps-border);
+  border-radius: var(--gurps-radius);
+  padding: 10px;
+}
+.gurps4e-sheet .attr-section h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--gurps-gold);
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--gurps-border);
+  padding-bottom: 4px;
+  font-weight: normal;
+}
+.gurps4e-sheet .attr-section h3.mt { margin-top: 10px; }
+
+.gurps4e-sheet .attr-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.gurps4e-sheet .attr-label {
+  font-size: 12px;
+  color: var(--gurps-muted);
+  width: 80px;
+  flex-shrink: 0;
+}
+.gurps4e-sheet .attr-input {
+  width: 54px;
+  background: var(--gurps-surface);
+  border: 1px solid var(--gurps-border);
+  color: var(--gurps-text);
+  text-align: center;
+  padding: 3px;
+  font-size: 14px;
+  font-family: monospace;
+  border-radius: var(--gurps-radius);
+}
+.gurps4e-sheet .attr-input:focus { outline: none; border-color: var(--gurps-gold); }
+
+.gurps4e-sheet .derived-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(90,62,27,0.3);
+  font-size: 12px;
+}
+.gurps4e-sheet .d-label { color: var(--gurps-muted); }
+.gurps4e-sheet .d-value { color: var(--gurps-gold-lt); font-family: monospace; font-weight: bold; }
+
+/* Botões de rolagem */
+.gurps4e-sheet .roll-btn {
+  background: var(--gurps-panel);
+  border: 1px solid var(--gurps-border);
+  color: var(--gurps-gold);
+  cursor: pointer;
+  padding: 3px 7px;
+  border-radius: var(--gurps-radius);
+  font-size: 13px;
+  transition: all 0.15s;
+}
+.gurps4e-sheet .roll-btn:hover { background: var(--gurps-gold); color: var(--gurps-bg); }
+.gurps4e-sheet .roll-btn-sm {
+  background: transparent;
+  border: none;
+  color: var(--gurps-gold);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 3px;
+}
+.gurps4e-sheet .roll-btn-sm:hover { color: var(--gurps-gold-lt); }
+
+/* Barras de recursos */
+.gurps4e-sheet .resource-track { margin: 6px 0; }
+.gurps4e-sheet .resource-track label { font-size: 12px; color: var(--gurps-muted); }
+.gurps4e-sheet .resource-input {
+  width: 42px;
+  background: var(--gurps-surface);
+  border: 1px solid var(--gurps-border);
+  color: var(--gurps-text);
+  text-align: center;
+  font-family: monospace;
+  border-radius: 3px;
+  padding: 1px 3px;
+}
+.gurps4e-sheet .resource-bar {
+  height: 8px;
+  background: var(--gurps-surface);
+  border: 1px solid var(--gurps-border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.gurps4e-sheet .resource-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+.gurps4e-sheet .hp-fill { background: linear-gradient(90deg, #6ab060, #4a8040); }
+.gurps4e-sheet .fp-fill { background: linear-gradient(90deg, #6080c0, #3060a0); }
+
+/* ============================================================
+   TOOLBAR DAS ABAS
+   ============================================================ */
+.gurps4e-sheet .tab-toolbar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.gurps4e-sheet .tab-toolbar button {
+  background: var(--gurps-panel);
+  border: 1px solid var(--gurps-border);
+  color: var(--gurps-text);
+  padding: 4px 10px;
+  font-size: 11px;
+  border-radius: var(--gurps-radius);
+  cursor: pointer;
+  font-family: Georgia, serif;
+  transition: all 0.15s;
+}
+.gurps4e-sheet .tab-toolbar button:hover { border-color: var(--gurps-gold); color: var(--gurps-gold-lt); }
+
+.gurps4e-sheet .money-status {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--gurps-muted);
+}
+
+/* ============================================================
+   LISTA DE ITENS (vantagens / desvantagens)
+   ============================================================ */
+.gurps4e-sheet .item-list { display: flex; flex-direction: column; gap: 3px; }
+.gurps4e-sheet .item-list .item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--gurps-panel);
+  border: 1px solid var(--gurps-border);
+  border-radius: var(--gurps-radius);
+  padding: 5px 8px;
+  transition: background 0.15s;
+}
+.gurps4e-sheet .item-list .item:hover { background: #3a2a12; }
+.gurps4e-sheet .item-img {
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  object-fit: cover;
+  border: 1px solid var(--gurps-border);
+  flex-shrink: 0;
+}
+.gurps4e-sheet .item-name { flex: 1; font-size: 13px; }
+.gurps4e-sheet .item-detail { font-family: monospace; font-size: 12px; min-width: 50px; text-align: right; }
+.gurps4e-sheet .item-controls {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.gurps4e-sheet .item-controls a {
+  cursor: pointer;
+  color: var(--gurps-muted);
+  font-size: 14px;
+  transition: color 0.15s;
+  text-decoration: none;
+}
+.gurps4e-sheet .item-controls a:hover { color: var(--gurps-gold-lt); }
+
+.gurps4e-sheet .empty-list {
+  text-align: center;
+  color: var(--gurps-muted);
+  font-size: 12px;
+  padding: 16px;
+  font-style: italic;
+}
+
+/* ============================================================
+   TABELA DE PERÍCIAS
+   ============================================================ */
+.gurps4e-sheet .skill-table,
+.gurps4e-sheet .equip-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.gurps4e-sheet .skill-table th,
+.gurps4e-sheet .equip-table th {
+  background: var(--gurps-panel);
+  color: var(--gurps-gold);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--gurps-border);
+  text-align: left;
+  font-weight: normal;
+}
+.gurps4e-sheet .skill-table td,
+.gurps4e-sheet .equip-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid rgba(90,62,27,0.3);
+  vertical-align: middle;
+}
+.gurps4e-sheet .skill-table tr:hover td,
+.gurps4e-sheet .equip-table tr:hover td {
+  background: var(--gurps-panel);
+}
+.gurps4e-sheet .skill-name { color: var(--gurps-text); }
+.gurps4e-sheet .skill-efetivo { font-family: monospace; color: var(--gurps-gold-lt); font-weight: bold; text-align: center; }
+.gurps4e-sheet .skill-pts { font-family: monospace; color: #80c040; text-align: center; }
+.gurps4e-sheet .spec { font-size: 10px; color: var(--gurps-muted); }
+.gurps4e-sheet .equip-dano { font-family: monospace; font-size: 11px; color: var(--gurps-muted); }
+.gurps4e-sheet .equipped td { background: rgba(74,128,64,0.1) !important; }
+.gurps4e-sheet .skill-table select,
+.gurps4e-sheet .equip-table input[type="number"] {
+  background: var(--gurps-surface);
+  border: 1px solid var(--gurps-border);
+  color: var(--gurps-text);
+  padding: 2px 4px;
+  font-size: 11px;
+  border-radius: 3px;
+  font-family: monospace;
+}
+.gurps4e-sheet .skill-table tfoot td,
+.gurps4e-sheet .equip-table tfoot td {
+  font-size: 11px;
+  color: var(--gurps-muted);
+  font-style: italic;
+  border-top: 1px solid var(--gurps-border);
+}
+
+/* ============================================================
+   NOTAS
+   ============================================================ */
+.gurps4e-sheet .notas-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.gurps4e-sheet .section-label {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--gurps-gold);
+  margin-bottom: 4px;
+}
+.gurps4e-sheet .notas-area {
+  width: 100%;
+  min-height: 200px;
+  background: var(--gurps-panel);
+  border: 1px solid var(--gurps-border);
+  color: var(--gurps-text);
+  padding: 8px;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  border-radius: var(--gurps-radius);
+  resize: vertical;
+}
+.gurps4e-sheet .notas-area:focus { outline: none; border-color: var(--gurps-gold); }
+
+/* ============================================================
+   FICHA DE ITEM
+   ============================================================ */
+.gurps4e-item-sheet .item-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  background: linear-gradient(135deg, #2d1a05 0%, #4a2e0a 50%, #2d1a05 100%);
+  border-bottom: 2px solid var(--gurps-gold);
+}
+.gurps4e-item-sheet .item-img {
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--gurps-gold);
+  border-radius: var(--gurps-radius);
+  object-fit: cover;
+  cursor: pointer;
+}
+.gurps4e-item-sheet .item-name-input {
+  font-size: 18px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--gurps-border);
+  color: var(--gurps-gold-lt);
+  font-family: Georgia, serif;
+  width: 100%;
+}
+.gurps4e-item-sheet .item-name-input:focus { outline: none; border-bottom-color: var(--gurps-gold); }
+.gurps4e-item-sheet .item-type-label {
+  font-size: 10px;
+  color: var(--gurps-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.gurps4e-item-sheet .item-body {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.gurps4e-item-sheet .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.gurps4e-item-sheet .form-group.full { grid-column: 1 / -1; }
+.gurps4e-item-sheet .form-group label {
+  font-size: 10px;
+  color: var(--gurps-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.gurps4e-item-sheet .form-group input,
+.gurps4e-item-sheet .form-group select,
+.gurps4e-item-sheet .form-group textarea {
+  background: var(--gurps-panel);
+  border: 1px solid var(--gurps-border);
+  color: var(--gurps-text);
+  padding: 4px 6px;
+  font-size: 12px;
+  font-family: Georgia, serif;
+  border-radius: var(--gurps-radius);
+}
+.gurps4e-item-sheet .form-group textarea { min-height: 80px; resize: vertical; }
+.gurps4e-item-sheet .form-group input:focus,
+.gurps4e-item-sheet .form-group select:focus,
+.gurps4e-item-sheet .form-group textarea:focus { outline: none; border-color: var(--gurps-gold); }
+
+/* ============================================================
+   CHAT CARDS
+   ============================================================ */
+.gurps4e-roll-card {
+  border: 1px solid var(--gurps-border);
+  border-radius: var(--gurps-radius);
+  overflow: hidden;
+  font-family: Georgia, serif;
+}
+.gurps4e-roll-card .roll-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  color: #fff;
+  font-size: 13px;
+}
+.gurps4e-roll-card .roll-label { font-weight: bold; }
+.gurps4e-roll-card .roll-resultado { font-size: 11px; letter-spacing: 0.5px; }
+.gurps4e-roll-card .roll-body {
+  background: var(--gurps-panel);
+  padding: 8px 10px;
+}
+.gurps4e-roll-card .roll-dice {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.gurps4e-roll-card .die-face {
+  width: 28px;
+  height: 28px;
+  background: var(--gurps-surface);
+  border: 2px solid var(--gurps-border);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: monospace;
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--gurps-gold-lt);
+}
+.gurps4e-roll-card .roll-details {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--gurps-muted);
+}
+.gurps4e-roll-card .roll-details strong { color: var(--gurps-text); }
+
+.gurps4e-item-card {
+  border: 1px solid var(--gurps-border);
+  border-radius: var(--gurps-radius);
+  overflow: hidden;
+  font-family: Georgia, serif;
+}
+.gurps4e-item-card .item-card-header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: linear-gradient(135deg, #2d1a05, #4a2e0a);
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--gurps-border);
+}
+.gurps4e-item-card .item-card-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 3px;
+  border: 1px solid var(--gurps-gold);
+}
+.gurps4e-item-card .item-card-name { color: var(--gurps-gold-lt); font-size: 14px; }
+.gurps4e-item-card .item-card-type { font-size: 10px; color: var(--gurps-muted); text-transform: uppercase; }
+.gurps4e-item-card .item-card-body {
+  background: var(--gurps-panel);
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--gurps-text);
+}
+.gurps4e-item-card .item-card-body p { margin: 3px 0; }
+.gurps4e-item-card .item-card-body strong { color: var(--gurps-gold); }

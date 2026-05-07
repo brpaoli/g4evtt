@@ -1,0 +1,19 @@
+{{! templates/chat/roll.html }}
+<div class="gurps4e-roll-card">
+  <div class="roll-header" style="background:{{cor}};">
+    <span class="roll-label">{{label}}</span>
+    <span class="roll-resultado">{{resultado}}</span>
+  </div>
+  <div class="roll-body">
+    <div class="roll-dice">
+      {{#each dice}}
+      <span class="die-face">{{result}}</span>
+      {{/each}}
+    </div>
+    <div class="roll-details">
+      <span>Rolou: <strong>{{total}}</strong></span>
+      <span>Alvo: <strong>{{target}}</strong></span>
+      <span>Margem: <strong>{{#if (gte margin 0)}}+{{/if}}{{margin}}</strong></span>
+    </div>
+  </div>
+</div>

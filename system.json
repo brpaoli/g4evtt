@@ -1,0 +1,91 @@
+{
+  "id": "gurps4e-sistema",
+  "title": "GURPS 4ª Edição",
+  "description": "Sistema completo de GURPS 4ª Edição para Foundry VTT. Inclui ficha de personagem editável com cálculo automático de atributos derivados, pontos gastos e compêndios completos.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "11",
+    "verified": "12"
+  },
+  "authors": [
+    {
+      "name": "GURPS 4e BR"
+    }
+  ],
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/gurps4e.css"],
+  "documentTypes": {
+    "Actor": {
+      "personagem": {}
+    },
+    "Item": {
+      "vantagem": {},
+      "desvantagem": {},
+      "pericia": {},
+      "magia": {},
+      "equipamento": {},
+      "raca": {}
+    }
+  },
+  "template": "template.json",
+  "languages": [
+    {
+      "lang": "pt-BR",
+      "name": "Português (Brasil)",
+      "path": "lang/pt-BR.json"
+    }
+  ],
+  "packs": [
+    {
+      "name": "vantagens",
+      "label": "Vantagens",
+      "path": "packs/vantagens.db",
+      "type": "Item",
+      "system": "gurps4e-sistema"
+    },
+    {
+      "name": "desvantagens",
+      "label": "Desvantagens",
+      "path": "packs/desvantagens.db",
+      "type": "Item",
+      "system": "gurps4e-sistema"
+    },
+    {
+      "name": "pericias",
+      "label": "Perícias",
+      "path": "packs/pericias.db",
+      "type": "Item",
+      "system": "gurps4e-sistema"
+    },
+    {
+      "name": "magias",
+      "label": "Magias",
+      "path": "packs/magias.db",
+      "type": "Item",
+      "system": "gurps4e-sistema"
+    },
+    {
+      "name": "equipamentos",
+      "label": "Equipamentos",
+      "path": "packs/equipamentos.db",
+      "type": "Item",
+      "system": "gurps4e-sistema"
+    },
+    {
+      "name": "racas",
+      "label": "Raças",
+      "path": "packs/racas.db",
+      "type": "Item",
+      "system": "gurps4e-sistema"
+    }
+  ],
+  "socket": false,
+  "url": "",
+  "manifest": "",
+  "download": "",
+  "initiative": "3d6",
+  "gridDistance": 1,
+  "gridUnits": "m",
+  "primaryTokenAttribute": "derivados.hp",
+  "secondaryTokenAttribute": "derivados.fp"
+}

@@ -1,0 +1,126 @@
+{
+  "Actor": {
+    "personagem": {
+      "identificacao": {
+        "nome": "",
+        "jogador": "",
+        "campanha": "",
+        "raca": "Humano",
+        "TL": 3,
+        "SM": 0,
+        "descricao": "",
+        "aparencia": "",
+        "pontos_totais": 150,
+        "dinheiro_inicial": 1000
+      },
+      "atributos": {
+        "ST": { "value": 10, "base": 10 },
+        "DX": { "value": 10, "base": 10 },
+        "IQ": { "value": 10, "base": 10 },
+        "HT": { "value": 10, "base": 10 }
+      },
+      "secundarios": {
+        "HP_bonus": 0,
+        "FP_bonus": 0,
+        "Will_bonus": 0,
+        "Per_bonus": 0,
+        "Speed_bonus": 0,
+        "Move_bonus": 0
+      },
+      "derivados": {
+        "hp": { "value": 10, "max": 10, "min": -30 },
+        "fp": { "value": 10, "max": 10, "min": -10 },
+        "will": 10,
+        "per": 10,
+        "basicSpeed": 5.00,
+        "basicMove": 5,
+        "dodge": 8,
+        "initiative": 5.00,
+        "BL": 20,
+        "DR": 0,
+        "thrust": "1d-2",
+        "swing": "1d"
+      },
+      "pontos": {
+        "total": 150,
+        "gastos_atributos": 0,
+        "gastos_vantagens": 0,
+        "gastos_desvantagens": 0,
+        "gastos_pericias": 0,
+        "gastos_magias": 0,
+        "restantes": 150
+      },
+      "dinheiro": {
+        "inicial": 1000,
+        "gasto": 0,
+        "restante": 1000
+      },
+      "notas": ""
+    }
+  },
+  "Item": {
+    "vantagem": {
+      "pontos": 0,
+      "descricao": "",
+      "tags": [],
+      "niveis": 1,
+      "pontos_por_nivel": 0,
+      "categoria": ""
+    },
+    "desvantagem": {
+      "pontos": 0,
+      "descricao": "",
+      "tags": [],
+      "niveis": 1,
+      "pontos_por_nivel": 0,
+      "categoria": ""
+    },
+    "pericia": {
+      "atributo_base": "DX",
+      "dificuldade": "A",
+      "nivel_relativo": 1,
+      "nivel_efetivo": 10,
+      "pontos_gastos": 2,
+      "especializacao": "",
+      "descricao": "",
+      "tags": []
+    },
+    "magia": {
+      "colegio": "",
+      "custo_mana": "1",
+      "custo_mana_manutencao": "1",
+      "tempo_conjuracao": "1s",
+      "duracao": "1min",
+      "alcance": "Toque",
+      "nivel_relativo": 1,
+      "nivel_efetivo": 10,
+      "pontos_gastos": 1,
+      "pre_requisitos": "",
+      "descricao": ""
+    },
+    "equipamento": {
+      "tipo": "misc",
+      "custo": 0,
+      "peso": 0,
+      "DR": 0,
+      "dano": "",
+      "alcance": "",
+      "cadencia": "",
+      "municao": 0,
+      "equipped": false,
+      "quantidade": 1,
+      "descricao": "",
+      "notas": ""
+    },
+    "raca": {
+      "pontos": 0,
+      "descricao": "",
+      "modificadores": {
+        "ST": 0, "DX": 0, "IQ": 0, "HT": 0,
+        "SM": 0
+      },
+      "vantagens_incluidas": [],
+      "desvantagens_incluidas": []
+    }
+  }
+}

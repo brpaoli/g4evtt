@@ -1,0 +1,209 @@
+{{! templates/item/sheet.html }}
+<form class="gurps4e-item-sheet" autocomplete="off">
+  <header class="item-header">
+    <img class="item-img" src="{{item.img}}" data-edit="img" title="{{item.name}}" />
+    <div class="item-header-fields">
+      <input class="item-name-input" type="text" name="name" value="{{item.name}}" />
+      <span class="item-type-label">{{item.type}}</span>
+    </div>
+  </header>
+
+  <section class="item-body">
+
+    {{! VANTAGEM / DESVANTAGEM }}
+    {{#if (or (eq item.type "vantagem") (eq item.type "desvantagem"))}}
+    <div class="form-group">
+      <label>Pontos</label>
+      <input type="number" name="system.pontos" value="{{system.pontos}}" />
+    </div>
+    <div class="form-group">
+      <label>Categorias (tags)</label>
+      <input type="text" name="system.categoria" value="{{system.categoria}}" placeholder="mental, physical, social, exotic..." />
+    </div>
+    <div class="form-group">
+      <label>Níveis</label>
+      <input type="number" name="system.niveis" value="{{system.niveis}}" min="1" />
+    </div>
+    <div class="form-group">
+      <label>Pontos por Nível Adicional</label>
+      <input type="number" name="system.pontos_por_nivel" value="{{system.pontos_por_nivel}}" />
+    </div>
+    <div class="form-group full">
+      <label>Descrição</label>
+      <textarea name="system.descricao">{{system.descricao}}</textarea>
+    </div>
+    {{/if}}
+
+    {{! PERÍCIA }}
+    {{#if (eq item.type "pericia")}}
+    <div class="form-group">
+      <label>Atributo Base</label>
+      <select name="system.atributo_base">
+        {{#each config.atributosBase}}
+        <option value="{{@key}}" {{#if (eq @key ../system.atributo_base)}}selected{{/if}}>{{this}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Dificuldade</label>
+      <select name="system.dificuldade">
+        {{#each config.dificuldades}}
+        <option value="{{@key}}" {{#if (eq @key ../system.dificuldade)}}selected{{/if}}>{{this}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Nível Relativo (1-4)</label>
+      <select name="system.nivel_relativo">
+        {{#each niveisRelativo}}
+        <option value="{{this}}" {{#if (eq this ../system.nivel_relativo)}}selected{{/if}}>{{this}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Nível Efetivo</label>
+      <input type="number" value="{{system.nivel_efetivo}}" readonly />
+    </div>
+    <div class="form-group">
+      <label>Pontos Gastos</label>
+      <input type="number" value="{{system.pontos_gastos}}" readonly />
+    </div>
+    <div class="form-group">
+      <label>Especialização</label>
+      <input type="text" name="system.especializacao" value="{{system.especializacao}}" />
+    </div>
+    <div class="form-group full">
+      <label>Descrição</label>
+      <textarea name="system.descricao">{{system.descricao}}</textarea>
+    </div>
+    {{/if}}
+
+    {{! MAGIA }}
+    {{#if (eq item.type "magia")}}
+    <div class="form-group">
+      <label>Colégio</label>
+      <select name="system.colegio">
+        {{#each config.colegiosMagia}}
+        <option value="{{this}}" {{#if (eq this ../system.colegio)}}selected{{/if}}>{{this}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Custo de Mana</label>
+      <input type="text" name="system.custo_mana" value="{{system.custo_mana}}" />
+    </div>
+    <div class="form-group">
+      <label>Mana Manutenção</label>
+      <input type="text" name="system.custo_mana_manutencao" value="{{system.custo_mana_manutencao}}" />
+    </div>
+    <div class="form-group">
+      <label>Tempo de Conjuração</label>
+      <input type="text" name="system.tempo_conjuracao" value="{{system.tempo_conjuracao}}" />
+    </div>
+    <div class="form-group">
+      <label>Duração</label>
+      <input type="text" name="system.duracao" value="{{system.duracao}}" />
+    </div>
+    <div class="form-group">
+      <label>Alcance</label>
+      <input type="text" name="system.alcance" value="{{system.alcance}}" />
+    </div>
+    <div class="form-group">
+      <label>Nível Relativo (1-4)</label>
+      <select name="system.nivel_relativo">
+        {{#each niveisRelativo}}
+        <option value="{{this}}" {{#if (eq this ../system.nivel_relativo)}}selected{{/if}}>{{this}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Nível Efetivo</label>
+      <input type="number" value="{{system.nivel_efetivo}}" readonly />
+    </div>
+    <div class="form-group">
+      <label>Pré-requisitos</label>
+      <input type="text" name="system.pre_requisitos" value="{{system.pre_requisitos}}" />
+    </div>
+    <div class="form-group full">
+      <label>Descrição</label>
+      <textarea name="system.descricao">{{system.descricao}}</textarea>
+    </div>
+    {{/if}}
+
+    {{! EQUIPAMENTO }}
+    {{#if (eq item.type "equipamento")}}
+    <div class="form-group">
+      <label>Tipo</label>
+      <select name="system.tipo">
+        {{#each config.tiposEquipamento}}
+        <option value="{{@key}}" {{#if (eq @key ../system.tipo)}}selected{{/if}}>{{this}}</option>
+        {{/each}}
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Custo ($)</label>
+      <input type="number" name="system.custo" value="{{system.custo}}" min="0" />
+    </div>
+    <div class="form-group">
+      <label>Peso (kg)</label>
+      <input type="number" name="system.peso" value="{{system.peso}}" min="0" step="0.1" />
+    </div>
+    <div class="form-group">
+      <label>DR (Proteção)</label>
+      <input type="number" name="system.DR" value="{{system.DR}}" min="0" />
+    </div>
+    <div class="form-group">
+      <label>Dano</label>
+      <input type="text" name="system.dano" value="{{system.dano}}" placeholder="sw+1 corte" />
+    </div>
+    <div class="form-group">
+      <label>Alcance</label>
+      <input type="text" name="system.alcance" value="{{system.alcance}}" />
+    </div>
+    <div class="form-group">
+      <label>Cadência</label>
+      <input type="text" name="system.cadencia" value="{{system.cadencia}}" />
+    </div>
+    <div class="form-group">
+      <label>Quantidade</label>
+      <input type="number" name="system.quantidade" value="{{system.quantidade}}" min="0" />
+    </div>
+    <div class="form-group">
+      <label>Equipado?</label>
+      <input type="checkbox" name="system.equipped" {{#if system.equipped}}checked{{/if}} />
+    </div>
+    <div class="form-group full">
+      <label>Notas</label>
+      <textarea name="system.notas">{{system.notas}}</textarea>
+    </div>
+    {{/if}}
+
+    {{! RAÇA }}
+    {{#if (eq item.type "raca")}}
+    <div class="form-group">
+      <label>Custo em Pontos</label>
+      <input type="number" name="system.pontos" value="{{system.pontos}}" />
+    </div>
+    <div class="form-group">
+      <label>Mod ST</label><input type="number" name="system.modificadores.ST" value="{{system.modificadores.ST}}" />
+    </div>
+    <div class="form-group">
+      <label>Mod DX</label><input type="number" name="system.modificadores.DX" value="{{system.modificadores.DX}}" />
+    </div>
+    <div class="form-group">
+      <label>Mod IQ</label><input type="number" name="system.modificadores.IQ" value="{{system.modificadores.IQ}}" />
+    </div>
+    <div class="form-group">
+      <label>Mod HT</label><input type="number" name="system.modificadores.HT" value="{{system.modificadores.HT}}" />
+    </div>
+    <div class="form-group">
+      <label>Mod SM</label><input type="number" name="system.modificadores.SM" value="{{system.modificadores.SM}}" />
+    </div>
+    <div class="form-group full">
+      <label>Descrição</label>
+      <textarea name="system.descricao">{{system.descricao}}</textarea>
+    </div>
+    {{/if}}
+
+  </section>
+</form>
