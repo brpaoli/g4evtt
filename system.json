@@ -7,16 +7,28 @@
     "minimum": "11",
     "verified": "12"
   },
+  "media": [
+    {
+      "type": "setup",
+      "url": "systems/gurps4e-sistema/assets/cover.png"
+    }
+
+  ],
   "authors": [
     {
       "name": "GURPS 4e BR"
     }
   ],
-  "esmodules": ["scripts/main.mjs"],
-  "styles": ["styles/gurps4e.css"],
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/gurps4e.css"
+  ],
   "documentTypes": {
     "Actor": {
-      "personagem": {}
+      "personagem": {},
+      "monstro": {}
     },
     "Item": {
       "vantagem": {},
@@ -75,6 +87,41 @@
       "name": "racas",
       "label": "Raças",
       "path": "packs/racas.db",
+      "type": "Item",
+      "system": "gurps4e-sistema"
+    },
+    {
+      "name": "poderes",
+      "label": "Poderes",
+      "path": "packs/poderes.db",
+      "type": "Item",
+      "system": "gurps4e-sistema"
+    },
+    {
+      "name": "monstros",
+      "label": "Monstros",
+      "path": "packs/monstros.db",
+      "type": "Actor",
+      "system": "gurps4e-sistema"
+    },
+    {
+      "name": "tabelas",
+      "label": "Tabelas de Referência GURPS",
+      "path": "packs/tabelas.db",
+      "type": "JournalEntry",
+      "system": "gurps4e-sistema"
+    },
+    {
+      "name": "consumiveis",
+      "label": "Consumíveis",
+      "path": "packs/consumiveis.db",
+      "type": "Item",
+      "system": "gurps4e-sistema"
+    },
+    {
+      "name": "mochila",
+      "label": "Mochila / Itens Gerais",
+      "path": "packs/mochila.db",
       "type": "Item",
       "system": "gurps4e-sistema"
     }

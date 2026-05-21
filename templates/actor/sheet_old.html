@@ -1,0 +1,487 @@
+{{! templates/actor/sheet.html }}
+<form class="gurps4e-sheet" autocomplete="off">
+
+  {{! ===== CABEÇALHO ===== }}
+  <header class="sheet-header">
+    <img class="actor-portrait" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" />
+    <div class="sheet-header-fields">
+      <input class="actor-name" type="text" name="name" value="{{actor.name}}" />
+      <div class="header-row">
+        <div class="form-group inline">
+          <label>Jogador</label>
+          <input type="text" name="system.identificacao.jogador" value="{{system.identificacao.jogador}}" />
+        </div>
+        <div class="form-group inline">
+          <label>Campanha</label>
+          <input type="text" name="system.identificacao.campanha" value="{{system.identificacao.campanha}}" />
+        </div>
+        <div class="form-group inline">
+          <label>Raça</label>
+          <input type="text" name="system.identificacao.raca" value="{{system.identificacao.raca}}" />
+        </div>
+        <div class="form-group inline">
+          <label>TL</label>
+          <input type="number" name="system.identificacao.TL" value="{{system.identificacao.TL}}" min="0" max="12" style="width:50px" />
+        </div>
+        <div class="form-group inline">
+          <label>SM</label>
+          <input type="number" name="system.identificacao.SM" value="{{system.identificacao.SM}}" style="width:50px" />
+        </div>
+      </div>
+
+      {{! Barra de pontos }}
+      <div class="pontos-bar {{#if (lt system.pontos.restantes 0)}}overbudget{{/if}}">
+        <span class="pontos-label">Pontos:</span>
+        <span class="pontos-total">
+          <input class="pts-input" type="number" name="system.pontos.total" value="{{system.pontos.total}}" style="width:50px" />
+        </span>
+        <span class="pontos-detalhe">
+          Atrib: <strong>{{system.pontos.gastos_atributos}}</strong> |
+          Vant: <strong>{{system.pontos.gastos_vantagens}}</strong> |
+          Desv: <strong>{{system.pontos.gastos_desvantagens}}</strong> |
+          Perí: <strong>{{system.pontos.gastos_pericias}}</strong> |
+          Mag: <strong>{{system.pontos.gastos_magias}}</strong>
+        </span>
+        <span class="pontos-restantes {{#if (lt system.pontos.restantes 0)}}negativo{{/if}}">
+          Restantes: <strong>{{system.pontos.restantes}}</strong>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  {{! ===== NAVEGAÇÃO POR ABAS ===== }}
+  <nav class="sheet-tabs" data-group="primary">
+    <a class="item" data-tab="atributos">Atributos</a>
+    <a class="item" data-tab="vantagens">Vantagens &amp; Desv.</a>
+    <a class="item" data-tab="pericias">Perícias</a>
+    <a class="item" data-tab="magias">Magias</a>
+    <a class="item" data-tab="equipamentos">Equipamentos</a>
+    <a class="item" data-tab="notas">Notas</a>
+  </nav>
+
+  <section class="sheet-body">
+
+    {{! ===== ABA ATRIBUTOS ===== }}
+    <div class="tab" data-group="primary" data-tab="atributos">
+
+      <div class="atributos-layout">
+
+        {{! Coluna: Primários }}
+        <div class="atrib-coluna">
+          <h3 class="coluna-titulo">Primários</h3>
+          <div class="atrib-grupo atributos-primarios">
+            <div class="atrib-row">
+              <label>ST</label>
+              <input type="number" name="system.atributos.ST.value" value="{{system.atributos.ST.value}}" min="1" max="30" />
+              <button type="button" class="rolar-atributo" data-attr="ST" title="Rolar ST">🎲</button>
+            </div>
+            <div class="atrib-row">
+              <label>DX</label>
+              <input type="number" name="system.atributos.DX.value" value="{{system.atributos.DX.value}}" min="1" max="30" />
+              <button type="button" class="rolar-atributo" data-attr="DX" title="Rolar DX">🎲</button>
+            </div>
+            <div class="atrib-row">
+              <label>IQ</label>
+              <input type="number" name="system.atributos.IQ.value" value="{{system.atributos.IQ.value}}" min="1" max="30" />
+              <button type="button" class="rolar-atributo" data-attr="IQ" title="Rolar IQ">🎲</button>
+            </div>
+            <div class="atrib-row">
+              <label>HT</label>
+              <input type="number" name="system.atributos.HT.value" value="{{system.atributos.HT.value}}" min="1" max="30" />
+              <button type="button" class="rolar-atributo" data-attr="HT" title="Rolar HT">🎲</button>
+            </div>
+          </div>
+
+          <h3 class="coluna-titulo">Bônus Secundários</h3>
+          <div class="atrib-grupo atributos-secundarios">
+            <div class="atrib-row">
+              <label>Bônus HP</label>
+              <input type="number" name="system.secundarios.HP_bonus" value="{{system.secundarios.HP_bonus}}" />
+            </div>
+            <div class="atrib-row">
+              <label>Bônus FP</label>
+              <input type="number" name="system.secundarios.FP_bonus" value="{{system.secundarios.FP_bonus}}" />
+            </div>
+            <div class="atrib-row">
+              <label>Bônus Vontade</label>
+              <input type="number" name="system.secundarios.Will_bonus" value="{{system.secundarios.Will_bonus}}" />
+            </div>
+            <div class="atrib-row">
+              <label>Bônus Per</label>
+              <input type="number" name="system.secundarios.Per_bonus" value="{{system.secundarios.Per_bonus}}" />
+            </div>
+            <div class="atrib-row">
+              <label>Bônus Vel.</label>
+              <input type="number" name="system.secundarios.Speed_bonus" value="{{system.secundarios.Speed_bonus}}" step="0.25" />
+            </div>
+            <div class="atrib-row">
+              <label>Bônus Mov.</label>
+              <input type="number" name="system.secundarios.Move_bonus" value="{{system.secundarios.Move_bonus}}" />
+            </div>
+          </div>
+        </div>
+
+        {{! Coluna: Derivados }}
+        <div class="atrib-coluna">
+          <h3 class="coluna-titulo">Derivados</h3>
+          <div class="atrib-grupo atributos-derivados">
+            <div class="atrib-row resource-row">
+              <label>HP</label>
+              <input type="number" name="system.derivados.hp.value" value="{{system.derivados.hp.value}}" />
+              <span class="sep">/</span>
+              <span class="readonly-val">{{system.derivados.hp.max}}</span>
+            </div>
+            <div class="atrib-row resource-row">
+              <label>FP</label>
+              <input type="number" name="system.derivados.fp.value" value="{{system.derivados.fp.value}}" />
+              <span class="sep">/</span>
+              <span class="readonly-val">{{system.derivados.fp.max}}</span>
+            </div>
+            <div class="atrib-row">
+              <label>Vontade</label>
+              <span class="readonly-val large">{{system.derivados.will}}</span>
+              <button type="button" class="rolar-atributo" data-attr="Will" title="Rolar Vontade">🎲</button>
+            </div>
+            <div class="atrib-row">
+              <label>Percepção</label>
+              <span class="readonly-val large">{{system.derivados.per}}</span>
+              <button type="button" class="rolar-atributo" data-attr="Per" title="Rolar Percepção">🎲</button>
+            </div>
+            <div class="atrib-row">
+              <label>Vel. Básica</label>
+              <span class="readonly-val large">{{system.derivados.basicSpeed}}</span>
+            </div>
+            <div class="atrib-row">
+              <label>Mov. Básico</label>
+              <span class="readonly-val large">{{system.derivados.basicMove}}</span>
+            </div>
+            <div class="atrib-row">
+              <label>Esquiva</label>
+              <span class="readonly-val large">{{dodgeEff}}</span>
+              <button type="button" class="rolar-esquiva" title="Rolar Esquiva">🎲</button>
+            </div>
+            <div class="atrib-row">
+              <label>BL (kg)</label>
+              <span class="readonly-val large">{{system.derivados.BL}}</span>
+            </div>
+            <div class="atrib-row">
+              <label>DR Total</label>
+              <span class="readonly-val large">{{system.derivados.DR}}</span>
+            </div>
+            <div class="atrib-row">
+              <label>Impulso</label>
+              <span class="readonly-val large">{{system.derivados.thrust}}</span>
+            </div>
+            <div class="atrib-row">
+              <label>Golpe</label>
+              <span class="readonly-val large">{{system.derivados.swing}}</span>
+            </div>
+            <div class="atrib-row">
+              <label>Encumbrance</label>
+              <span class="readonly-val">{{encumbrance.label}}</span>
+            </div>
+          </div>
+
+          <h3 class="coluna-titulo">Dinheiro</h3>
+          <div class="atrib-grupo atributos-dinheiro">
+            <div class="atrib-row">
+              <label>Inicial ($)</label>
+              <input class="attr-input" type="number" name="system.dinheiro.inicial" value="{{system.dinheiro.inicial}}" />
+            </div>
+            <div class="atrib-row">
+              <label>Gasto ($)</label>
+              <span class="readonly-val">{{system.dinheiro.gasto}}</span>
+            </div>
+            <div class="atrib-row">
+              <label>Restante ($)</label>
+              <span class="readonly-val {{#if (lt system.dinheiro.restante 0)}}negativo{{/if}}">{{system.dinheiro.restante}}</span>
+            </div>
+          </div>
+        </div>
+
+        {{! Coluna: Rolagem Livre }}
+        <div class="atrib-coluna rolagem-livre-col">
+          <h3 class="coluna-titulo">Rolagem Livre</h3>
+          <div class="rolagem-livre">
+            <div class="form-group">
+              <label>Rótulo</label>
+              <input class="rolar-livre-label" type="text" placeholder="Nome da rolagem" />
+            </div>
+            <div class="form-group">
+              <label>Alvo</label>
+              <input class="rolar-livre-alvo" type="number" value="10" min="1" />
+            </div>
+            <button type="button" class="rolar-livre btn-roll">🎲 Rolar 3d6</button>
+          </div>
+
+          <h3 class="coluna-titulo" style="margin-top:1rem">Peso Carregado</h3>
+          <div class="atrib-grupo carga">
+            <div class="atrib-row">
+              <label>Peso total</label>
+              <span class="readonly-val">{{pesoTotal}} kg</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    {{! ===== ABA VANTAGENS & DESVANTAGENS ===== }}
+    <div class="tab" data-group="primary" data-tab="vantagens">
+
+      <div class="vantdesv-layout">
+
+        {{! Vantagens }}
+        <div class="vantdesv-coluna">
+          <div class="section-header">
+            <h3>Vantagens <span class="pts-badge">{{system.pontos.gastos_vantagens}} pts</span></h3>
+            <button type="button" class="item-create btn-criar" data-type="vantagem" title="Adicionar vantagem">+ Adicionar</button>
+          </div>
+          <ol class="item-list">
+            {{#each vantagens}}
+            <li class="item" data-item-id="{{id}}">
+              <img src="{{img}}" class="item-img-small" />
+              <div class="item-info">
+                <span class="item-name">{{name}}</span>
+                <span class="item-pts">{{system.pontos}} pts</span>
+                {{#if system.niveis}}<span class="item-nivel">Nível {{system.niveis}}</span>{{/if}}
+              </div>
+              <div class="item-controls">
+                <button type="button" class="item-to-chat" title="Enviar ao chat">💬</button>
+                <button type="button" class="item-edit" title="Editar">✏️</button>
+                <button type="button" class="item-delete" title="Remover">🗑️</button>
+              </div>
+            </li>
+            {{else}}
+            <li class="item-empty">Nenhuma vantagem adicionada.</li>
+            {{/each}}
+          </ol>
+        </div>
+
+        {{! Desvantagens }}
+        <div class="vantdesv-coluna">
+          <div class="section-header">
+            <h3>Desvantagens <span class="pts-badge negativo">{{system.pontos.gastos_desvantagens}} pts</span></h3>
+            <button type="button" class="item-create btn-criar" data-type="desvantagem" title="Adicionar desvantagem">+ Adicionar</button>
+          </div>
+          <ol class="item-list">
+            {{#each desvantagens}}
+            <li class="item" data-item-id="{{id}}">
+              <img src="{{img}}" class="item-img-small" />
+              <div class="item-info">
+                <span class="item-name">{{name}}</span>
+                <span class="item-pts negativo">{{system.pontos}} pts</span>
+              </div>
+              <div class="item-controls">
+                <button type="button" class="item-to-chat" title="Enviar ao chat">💬</button>
+                <button type="button" class="item-edit" title="Editar">✏️</button>
+                <button type="button" class="item-delete" title="Remover">🗑️</button>
+              </div>
+            </li>
+            {{else}}
+            <li class="item-empty">Nenhuma desvantagem adicionada.</li>
+            {{/each}}
+          </ol>
+        </div>
+
+      </div>
+
+      {{! Raças }}
+      <div class="section-header" style="margin-top: 1rem">
+        <h3>Raça</h3>
+        <button type="button" class="item-create btn-criar" data-type="raca">+ Adicionar</button>
+      </div>
+      <ol class="item-list">
+        {{#each racas}}
+        <li class="item" data-item-id="{{id}}">
+          <img src="{{img}}" class="item-img-small" />
+          <div class="item-info">
+            <span class="item-name">{{name}}</span>
+            <span class="item-pts">{{system.pontos}} pts</span>
+          </div>
+          <div class="item-controls">
+            <button type="button" class="item-edit" title="Editar">✏️</button>
+            <button type="button" class="item-delete" title="Remover">🗑️</button>
+          </div>
+        </li>
+        {{else}}
+        <li class="item-empty">Nenhuma raça adicionada.</li>
+        {{/each}}
+      </ol>
+    </div>
+
+    {{! ===== ABA PERÍCIAS ===== }}
+    <div class="tab" data-group="primary" data-tab="pericias">
+      <div class="section-header">
+        <h3>Perícias <span class="pts-badge">{{system.pontos.gastos_pericias}} pts</span></h3>
+        <button type="button" class="item-create btn-criar" data-type="pericia">+ Adicionar</button>
+      </div>
+      <table class="item-table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Base</th>
+            <th>Dif.</th>
+            <th>Nível Rel.</th>
+            <th>Efetivo</th>
+            <th>Pts</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each pericias}}
+          <tr class="item" data-item-id="{{id}}">
+            <td>
+              <img src="{{img}}" class="item-img-tiny" />
+              <span>{{name}}</span>
+              {{#if system.especializacao}}<em>({{system.especializacao}})</em>{{/if}}
+            </td>
+            <td>{{system.atributo_base}}</td>
+            <td>{{system.dificuldade}}</td>
+            <td>
+              <select class="pericia-nivel" style="width:60px">
+                <option value="1" {{#if (eq system.nivel_relativo 1)}}selected{{/if}}>1</option>
+                <option value="2" {{#if (eq system.nivel_relativo 2)}}selected{{/if}}>2</option>
+                <option value="3" {{#if (eq system.nivel_relativo 3)}}selected{{/if}}>3</option>
+                <option value="4" {{#if (eq system.nivel_relativo 4)}}selected{{/if}}>4</option>
+              </select>
+            </td>
+            <td class="text-center">{{system.nivel_efetivo}}</td>
+            <td class="text-center">{{system.pontos_gastos}}</td>
+            <td class="item-controls-inline">
+              <button type="button" class="rolar-pericia" title="Rolar">🎲</button>
+              <button type="button" class="item-edit" title="Editar">✏️</button>
+              <button type="button" class="item-delete" title="Remover">🗑️</button>
+            </td>
+          </tr>
+          {{else}}
+          <tr><td colspan="7" class="item-empty">Nenhuma perícia adicionada.</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+
+    {{! ===== ABA MAGIAS ===== }}
+    <div class="tab" data-group="primary" data-tab="magias">
+      <div class="section-header">
+        <h3>Magias <span class="pts-badge">{{system.pontos.gastos_magias}} pts</span></h3>
+        <button type="button" class="item-create btn-criar" data-type="magia">+ Adicionar</button>
+      </div>
+
+      {{#each magiasPorColegio}}
+      <div class="colegio-section">
+        <h4 class="colegio-titulo">{{@key}}</h4>
+        <table class="item-table">
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>Mana</th>
+              <th>Duração</th>
+              <th>Nível Rel.</th>
+              <th>Efetivo</th>
+              <th>Pts</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each this}}
+            <tr class="item" data-item-id="{{id}}">
+              <td>
+                <img src="{{img}}" class="item-img-tiny" />
+                {{name}}
+              </td>
+              <td>{{system.custo_mana}}</td>
+              <td>{{system.duracao}}</td>
+              <td>
+                <select class="pericia-nivel" style="width:60px">
+                  <option value="1" {{#if (eq system.nivel_relativo 1)}}selected{{/if}}>1</option>
+                  <option value="2" {{#if (eq system.nivel_relativo 2)}}selected{{/if}}>2</option>
+                  <option value="3" {{#if (eq system.nivel_relativo 3)}}selected{{/if}}>3</option>
+                  <option value="4" {{#if (eq system.nivel_relativo 4)}}selected{{/if}}>4</option>
+                </select>
+              </td>
+              <td class="text-center">{{system.nivel_efetivo}}</td>
+              <td class="text-center">{{system.pontos_gastos}}</td>
+              <td class="item-controls-inline">
+                <button type="button" class="rolar-pericia" title="Rolar">🎲</button>
+                <button type="button" class="item-to-chat" title="Chat">💬</button>
+                <button type="button" class="item-edit" title="Editar">✏️</button>
+                <button type="button" class="item-delete" title="Remover">🗑️</button>
+              </td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+      {{else}}
+      <p class="item-empty">Nenhuma magia adicionada.</p>
+      {{/each}}
+    </div>
+
+    {{! ===== ABA EQUIPAMENTOS ===== }}
+    <div class="tab" data-group="primary" data-tab="equipamentos">
+      <div class="section-header">
+        <h3>Equipamentos</h3>
+        <span class="peso-total">Peso: <strong>{{pesoTotal}} kg</strong></span>
+        <button type="button" class="item-create btn-criar" data-type="equipamento">+ Adicionar</button>
+      </div>
+      <table class="item-table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Tipo</th>
+            <th>Dano / DR</th>
+            <th>Peso</th>
+            <th>Custo</th>
+            <th>Qtd</th>
+            <th>Equip.</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each equipamentos}}
+          <tr class="item {{#if system.equipped}}equipped{{/if}}" data-item-id="{{id}}">
+            <td>
+              <img src="{{img}}" class="item-img-tiny" />
+              {{name}}
+            </td>
+            <td>{{system.tipo}}</td>
+            <td>
+              {{#if system.dano}}{{system.dano}}{{/if}}
+              {{#if system.DR}}DR {{system.DR}}{{/if}}
+            </td>
+            <td>{{system.peso}} kg</td>
+            <td>${{system.custo}}</td>
+            <td>
+              <input class="equip-qtd" type="number" value="{{system.quantidade}}" min="1" style="width:50px" />
+            </td>
+            <td class="text-center">
+              <input type="checkbox" class="item-equip" {{#if system.equipped}}checked{{/if}} />
+            </td>
+            <td class="item-controls-inline">
+              <button type="button" class="item-to-chat" title="Chat">💬</button>
+              <button type="button" class="item-edit" title="Editar">✏️</button>
+              <button type="button" class="item-delete" title="Remover">🗑️</button>
+            </td>
+          </tr>
+          {{else}}
+          <tr><td colspan="8" class="item-empty">Nenhum equipamento adicionado.</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+
+    {{! ===== ABA NOTAS ===== }}
+    <div class="tab" data-group="primary" data-tab="notas">
+      <div class="form-group full">
+        <label>Aparência / Descrição Física</label>
+        <textarea name="system.identificacao.aparencia" rows="4">{{system.identificacao.aparencia}}</textarea>
+      </div>
+      <div class="form-group full">
+        <label>Notas Gerais</label>
+        <textarea name="system.notas" rows="10">{{system.notas}}</textarea>
+      </div>
+    </div>
+
+  </section>
+</form>

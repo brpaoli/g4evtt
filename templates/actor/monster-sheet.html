@@ -1,0 +1,363 @@
+{{! templates/actor/monster-sheet.html }}
+<form class="gurps4e-sheet gurps4e-monster-sheet" autocomplete="off">
+  {{! ===== CABEÇALHO ===== }}
+  <header class="monster-header">
+    <img
+      class="monster-portrait"
+      src="{{actor.img}}"
+      data-edit="img"
+      title="{{actor.name}}"
+    />
+    <div class="monster-header-fields">
+      <input
+        class="monster-name-input"
+        type="text"
+        name="name"
+        value="{{actor.name}}"
+      />
+      <div class="monster-tags-row">
+        {{#if system.identificacao.tipo}}
+        <span class="monster-tag tag-tipo">{{system.identificacao.tipo}}</span>
+        {{/if}} {{#if system.identificacao.habitat}}
+        <span class="monster-tag tag-habitat"
+          >🗺 {{system.identificacao.habitat}}</span
+        >
+        {{/if}} {{#if system.identificacao.SM}}
+        <span class="monster-tag tag-sm"
+          >SM {{#if (gt system.identificacao.SM
+          0)}}+{{/if}}{{system.identificacao.SM}}</span
+        >
+        {{/if}} {{#if system.identificacao.TL}}
+        <span class="monster-tag tag-tl">TL{{system.identificacao.TL}}</span>
+        {{/if}}
+      </div>
+    </div>
+  </header>
+
+  {{! ===== ABAS ===== }}
+  <nav class="sheet-tabs" data-group="primary">
+    <a class="item" data-tab="stats">Estatísticas</a>
+    <a class="item" data-tab="ataques">Ataques</a>
+    <a class="item" data-tab="tracos">Traços & Notas</a>
+  </nav>
+
+  <section class="sheet-body">
+    {{! ===== ABA STATS ===== }}
+    <div class="tab" data-group="primary" data-tab="stats">
+      <div class="monster-stats-grid">
+        {{! Coluna: Atributos }}
+        <div class="monster-stat-col">
+          <h3 class="stat-col-title">Atributos</h3>
+          <div class="monster-attr-block">
+            <div class="m-attr-row">
+              <span class="m-attr-label">ST</span>
+              <input
+                class="m-attr-input"
+                type="number"
+                name="system.atributos.ST.value"
+                value="{{system.atributos.ST.value}}"
+                min="1"
+              />
+              <button
+                type="button"
+                class="roll-btn-sm rolar-atributo"
+                data-attr="ST"
+              >
+                🎲
+              </button>
+            </div>
+            <div class="m-attr-row">
+              <span class="m-attr-label">DX</span>
+              <input
+                class="m-attr-input"
+                type="number"
+                name="system.atributos.DX.value"
+                value="{{system.atributos.DX.value}}"
+                min="1"
+              />
+              <button
+                type="button"
+                class="roll-btn-sm rolar-atributo"
+                data-attr="DX"
+              >
+                🎲
+              </button>
+            </div>
+            <div class="m-attr-row">
+              <span class="m-attr-label">IQ</span>
+              <input
+                class="m-attr-input"
+                type="number"
+                name="system.atributos.IQ.value"
+                value="{{system.atributos.IQ.value}}"
+                min="1"
+              />
+              <button
+                type="button"
+                class="roll-btn-sm rolar-atributo"
+                data-attr="IQ"
+              >
+                🎲
+              </button>
+            </div>
+            <div class="m-attr-row">
+              <span class="m-attr-label">HT</span>
+              <input
+                class="m-attr-input"
+                type="number"
+                name="system.atributos.HT.value"
+                value="{{system.atributos.HT.value}}"
+                min="1"
+              />
+              <button
+                type="button"
+                class="roll-btn-sm rolar-atributo"
+                data-attr="HT"
+              >
+                🎲
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {{! Coluna: Derivados }}
+        <div class="monster-stat-col">
+          <h3 class="stat-col-title">Derivados</h3>
+          <div class="monster-attr-block">
+            <div class="m-attr-row resource-row">
+              <span class="m-attr-label">HP</span>
+              <input
+                class="m-attr-input resource-input"
+                type="number"
+                name="system.derivados.hp.value"
+                value="{{system.derivados.hp.value}}"
+              />
+              <span class="resource-sep">/ {{system.derivados.hp.max}}</span>
+            </div>
+            <div class="m-attr-row resource-row">
+              <span class="m-attr-label">FP</span>
+              <input
+                class="m-attr-input resource-input"
+                type="number"
+                name="system.derivados.fp.value"
+                value="{{system.derivados.fp.value}}"
+              />
+              <span class="resource-sep">/ {{system.derivados.fp.max}}</span>
+            </div>
+            <div class="m-derived-row">
+              <span class="m-d-label">Vontade</span>
+              <span class="m-d-value"
+                >{{system.derivados.will}}
+                <button
+                  type="button"
+                  class="roll-btn-sm rolar-atributo"
+                  data-attr="Will"
+                >
+                  🎲
+                </button>
+              </span>
+            </div>
+            <div class="m-derived-row">
+              <span class="m-d-label">Percepção</span>
+              <span class="m-d-value"
+                >{{system.derivados.per}}
+                <button
+                  type="button"
+                  class="roll-btn-sm rolar-atributo"
+                  data-attr="Per"
+                >
+                  🎲
+                </button>
+              </span>
+            </div>
+            <div class="m-derived-row">
+              <span class="m-d-label">Vel. Básica</span>
+              <span class="m-d-value">{{system.derivados.basicSpeed}}</span>
+            </div>
+            <div class="m-derived-row">
+              <span class="m-d-label">Movimento</span>
+              <span class="m-d-value">{{system.derivados.basicMove}}</span>
+            </div>
+            <div class="m-derived-row">
+              <span class="m-d-label">Esquiva</span>
+              <span class="m-d-value"
+                >{{system.derivados.dodge}}
+                <button type="button" class="roll-btn-sm rolar-esquiva">
+                  🎲
+                </button>
+              </span>
+            </div>
+            <div class="m-derived-row">
+              <span class="m-d-label">DR</span>
+              <span class="m-d-value">{{system.derivados.DR}}</span>
+            </div>
+            <div class="m-derived-row">
+              <span class="m-d-label">Impulso</span>
+              <span class="m-d-value">{{system.derivados.thrust}}</span>
+            </div>
+            <div class="m-derived-row">
+              <span class="m-d-label">Golpe</span>
+              <span class="m-d-value">{{system.derivados.swing}}</span>
+            </div>
+          </div>
+        </div>
+
+        {{! Coluna: Rolagem livre }}
+        <div class="monster-stat-col">
+          <h3 class="stat-col-title">Rolagem Livre</h3>
+          <div class="monster-attr-block">
+            <div class="m-attr-row">
+              <span class="m-attr-label">Rótulo</span>
+              <input
+                class="field-input rolar-livre-label"
+                type="text"
+                placeholder="Nome..."
+              />
+            </div>
+            <div class="m-attr-row">
+              <span class="m-attr-label">Alvo</span>
+              <input
+                class="m-attr-input rolar-livre-alvo"
+                type="number"
+                value="10"
+                min="1"
+              />
+            </div>
+            <button
+              type="button"
+              class="roll-btn rolar-livre"
+              style="margin-top: 6px; width: 100%"
+            >
+              🎲 Rolar 3d6
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{! ===== ABA ATAQUES ===== }}
+    <div class="tab" data-group="primary" data-tab="ataques">
+      <div class="tab-toolbar">
+        <strong>Ataques</strong>
+        <button type="button" class="btn-criar-ataque">
+          + Adicionar Ataque
+        </button>
+      </div>
+      <table class="monster-ataque-table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Nível</th>
+            <th>Dano</th>
+            <th>Alcance</th>
+            <th>Notas</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each system.ataques}}
+          <tr class="ataque-row" data-ataque-idx="{{@index}}">
+            <td>
+              <input
+                type="text"
+                class="ataque-campo"
+                data-campo="nome"
+                value="{{nome}}"
+                style="width: 100%"
+              />
+            </td>
+            <td>
+              <input
+                type="number"
+                class="ataque-campo ataque-nivel"
+                data-campo="nivel"
+                value="{{nivel}}"
+                style="width: 50px; text-align: center"
+              />
+            </td>
+            <td>
+              <input
+                type="text"
+                class="ataque-campo"
+                data-campo="dano"
+                value="{{dano}}"
+                style="width: 90px"
+              />
+            </td>
+            <td>
+              <input
+                type="text"
+                class="ataque-campo"
+                data-campo="alcance"
+                value="{{alcance}}"
+                style="width: 70px"
+              />
+            </td>
+            <td>
+              <input
+                type="text"
+                class="ataque-campo"
+                data-campo="notas"
+                value="{{notas}}"
+                style="width: 100%"
+              />
+            </td>
+            <td>
+              <div class="item-controls" style="display: flex; gap: 4px">
+                <button
+                  type="button"
+                  class="btn-rolar-ataque roll-btn-sm"
+                  title="Rolar ataque"
+                >
+                  🎲
+                </button>
+                <button
+                  type="button"
+                  class="btn-deletar-ataque roll-btn-sm"
+                  title="Remover"
+                >
+                  🗑️
+                </button>
+              </div>
+            </td>
+          </tr>
+          {{else}}
+          <tr>
+            <td colspan="6" class="empty-list">Nenhum ataque cadastrado.</td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+
+    {{! ===== ABA TRAÇOS & NOTAS ===== }}
+    <div class="tab" data-group="primary" data-tab="tracos">
+      <div class="notas-grid">
+        <div>
+          <span class="section-label">Descrição</span>
+          <textarea class="notas-area" name="system.identificacao.descricao">
+{{system.identificacao.descricao}}</textarea
+          >
+        </div>
+        <div>
+          <span class="section-label"
+            >Traços Especiais (vantagens, desvantagens, poderes)</span
+          >
+          <textarea class="notas-area" name="system.tracos">
+{{system.tracos}}</textarea
+          >
+        </div>
+        <div style="grid-column: 1/-1">
+          <span class="section-label">Notas do Mestre</span>
+          <textarea
+            class="notas-area"
+            name="system.notas"
+            style="min-height: 80px"
+          >
+{{system.notas}}</textarea
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+</form>

@@ -18,7 +18,12 @@ export class GURPS4eItem extends Item {
   }
 
   /**
-   * Calcula nível efetivo e pontos gastos de uma perícia
+   * Calcula nível efetivo a partir dos pontos gastos (qualquer valor).
+   * Tabela GURPS oficial:
+   *   E:  1pt=base-0, 2pt=+1, 4pt=+2, cada +4pt=+1
+   *   A:  1pt=base-1, 2pt=base, 4pt=+1, cada +4pt=+1
+   *   H:  1pt=base-2, 2pt=base-1, 4pt=base, cada +4pt=+1
+   *   VH: 1pt=base-3, 2pt=base-2, 4pt=base-1, cada +4pt=+1
    */
   _prepararPericia() {
     const system = this.system;
@@ -26,48 +31,56 @@ export class GURPS4eItem extends Item {
     if (!actor) return;
 
     const base  = system.atributo_base ?? "DX";
-    const diff  = system.dificuldade ?? "A";
-    const relLv = system.nivel_relativo ?? 1;
+    const diff  = system.dificuldade   ?? "A";
+    const pts   = Math.max(0, system.pontos_gastos ?? 1);
 
     // Valor do atributo base
     let baseVal = 10;
     const attrs = actor.system?.atributos;
     const der   = actor.system?.derivados;
-    if      (base === "ST")   baseVal = attrs?.ST?.value  ?? 10;
-    else if (base === "DX")   baseVal = attrs?.DX?.value  ?? 10;
-    else if (base === "IQ")   baseVal = attrs?.IQ?.value  ?? 10;
-    else if (base === "HT")   baseVal = attrs?.HT?.value  ?? 10;
-    else if (base === "Per")  baseVal = der?.per           ?? 10;
-    else if (base === "Will") baseVal = der?.will          ?? 10;
+    if      (base === "ST")   baseVal = attrs?.ST?.effective ?? attrs?.ST?.value ?? 10;
+    else if (base === "DX")   baseVal = attrs?.DX?.effective ?? attrs?.DX?.value ?? 10;
+    else if (base === "IQ")   baseVal = attrs?.IQ?.effective ?? attrs?.IQ?.value ?? 10;
+    else if (base === "HT")   baseVal = attrs?.HT?.effective ?? attrs?.HT?.value ?? 10;
+    else if (base === "Per")  baseVal = der?.per  ?? 10;
+    else if (base === "Will") baseVal = der?.will ?? 10;
 
-    // Penalidade por dificuldade e nível relativo
-    const penal = GURPS4eConfig.penalDificuldade[diff] ?? [0,1,2,3];
-    const idx   = Math.min(relLv - 1, penal.length - 1);
-    system.nivel_efetivo = baseVal + penal[idx];
-
-    // Pontos gastos
-    const tabela = GURPS4eConfig.custoPericias[diff] ?? [2,4,8,16];
-    system.pontos_gastos = tabela[Math.min(relLv - 1, tabela.length - 1)];
+    system.nivel_efetivo = baseVal + this._pontosParaNivel(pts, diff);
   }
 
   /**
-   * Calcula nível efetivo e pontos de uma magia
+   * Calcula nível efetivo a partir dos pontos gastos (qualquer valor).
+   * Magias são sempre VH com base IQ.
    */
   _prepararMagia() {
     const system = this.system;
     const actor  = this.actor;
     if (!actor) return;
 
-    const IQ = actor.system?.atributos?.IQ?.value ?? 10;
-    const relLv = system.nivel_relativo ?? 1;
+    const IQ  = actor.system?.atributos?.IQ?.effective
+             ?? actor.system?.atributos?.IQ?.value
+             ?? 10;
+    const pts = Math.max(0, system.pontos_gastos ?? 1);
 
-    // Magias usam IQ - 15 como base com custo VH
-    const penal = GURPS4eConfig.penalDificuldade["VH"] ?? [-3,-2,-1,0];
-    const idx   = Math.min(relLv - 1, penal.length - 1);
-    system.nivel_efetivo = IQ + penal[idx];
+    system.nivel_efetivo = IQ + this._pontosParaNivel(pts, "VH");
+  }
 
-    const tabela = GURPS4eConfig.custoPericias["VH"] ?? [8,12,16,20];
-    system.pontos_gastos = tabela[Math.min(relLv - 1, tabela.length - 1)];
+  /**
+   * Converte pontos gastos em bônus de nível conforme dificuldade.
+   * Retorna o modificador a somar ao atributo base.
+   */
+  _pontosParaNivel(pts, diff) {
+    // Penalidades base por dificuldade (com 1 ponto)
+    const penBase = { E: 0, A: -1, H: -2, VH: -3 };
+    const pen     = penBase[diff] ?? -1;
+
+    if (pts <= 0)  return pen - 1;   // menos de 1 pt
+    if (pts === 1) return pen;        // 1 pt  → base + pen
+    if (pts === 2) return pen + 1;    // 2 pts → +1
+    if (pts <= 3)  return pen + 1;    // 3 pts → ainda +1
+    // 4 pts → +2, depois a cada 4 pts +1 adicional
+    // nível = pen + 2 + floor((pts - 4) / 4)
+    return pen + 2 + Math.floor((pts - 4) / 4);
   }
 
   /* -------------------------------------------- */

@@ -1,17 +1,58 @@
 {{! templates/item/sheet.html }}
 <form class="gurps4e-item-sheet" autocomplete="off">
-  <header class="item-header">
-    <img class="item-img" src="{{item.img}}" data-edit="img" title="{{item.name}}" />
-    <div class="item-header-fields">
-      <input class="item-name-input" type="text" name="name" value="{{item.name}}" />
+<header class="item-header">
+  <img class="item-img" src="{{item.img}}" data-edit="img" title="{{item.name}}" />
+
+  <div class="item-header-fields">
+    <input class="item-name-input" type="text" name="name" value="{{item.name}}" />
+
+    <div class="item-tags">
       <span class="item-type-label">{{item.type}}</span>
+
+      {{! Tags de empunhadura }}
+      {{#if (eq item.type "equipamento")}}
+        {{#if equipTags.umaMao}}
+          <span class="item-tag tag-empunhadura">Uma mão</span>
+        {{/if}}
+        {{#if equipTags.duasMaos}}
+          <span class="item-tag tag-empunhadura">Duas mãos</span>
+        {{/if}}
+      {{/if}}
+
+      {{! Tags de vantagem/desvantagem }}
+      {{#if (or (eq item.type "vantagem") (eq item.type "desvantagem"))}}
+        <span class="item-tag tag-pontos">{{system.pontos}} pts</span>
+        {{#if system.categoria}}
+          <span class="item-tag tag-categoria">{{system.categoria}}</span>
+        {{/if}}
+      {{/if}}
+
+      {{! Tags de perícia }}
+      {{#if (eq item.type "pericia")}}
+        <span class="item-tag tag-atributo">{{lookup config.atributosBase system.atributo_base}}</span>
+        <span class="item-tag tag-dificuldade">{{lookup config.dificuldades system.dificuldade}}</span>
+      {{/if}}
     </div>
-  </header>
+
+    {{! Tags de metadado do equipamento (TL, Peso, Custo, DR, Dano, Alcance) }}
+    {{#if (eq item.type "equipamento")}}
+    <div class="item-meta-tags">
+      {{#each metaTags}}
+        <span class="item-tag {{cls}}">{{label}}</span>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    <div class="item-description">
+      {{system.descricao}}
+    </div>
+  </div>
+</header>
 
   <section class="item-body">
 
     {{! VANTAGEM / DESVANTAGEM }}
-    {{#if (or (eq item.type "vantagem") (eq item.type "desvantagem"))}}
+    <!-- {{#if (or (eq item.type "vantagem") (eq item.type "desvantagem"))}}
     <div class="form-group">
       <label>Pontos</label>
       <input type="number" name="system.pontos" value="{{system.pontos}}" />
@@ -28,14 +69,15 @@
       <label>Pontos por Nível Adicional</label>
       <input type="number" name="system.pontos_por_nivel" value="{{system.pontos_por_nivel}}" />
     </div>
-    <div class="form-group full">
+    <!-- <div class="form-group full">
       <label>Descrição</label>
       <textarea name="system.descricao">{{system.descricao}}</textarea>
-    </div>
+    </div> -->
     {{/if}}
 
     {{! PERÍCIA }}
     {{#if (eq item.type "pericia")}}
+     <!--
     <div class="form-group">
       <label>Atributo Base</label>
       <select name="system.atributo_base">
@@ -75,7 +117,7 @@
     <div class="form-group full">
       <label>Descrição</label>
       <textarea name="system.descricao">{{system.descricao}}</textarea>
-    </div>
+    </div> -->
     {{/if}}
 
     {{! MAGIA }}
@@ -124,10 +166,10 @@
       <label>Pré-requisitos</label>
       <input type="text" name="system.pre_requisitos" value="{{system.pre_requisitos}}" />
     </div>
-    <div class="form-group full">
+    <!-- <div class="form-group full">
       <label>Descrição</label>
       <textarea name="system.descricao">{{system.descricao}}</textarea>
-    </div>
+    </div> -->
     {{/if}}
 
     {{! EQUIPAMENTO }}
@@ -155,6 +197,27 @@
     <div class="form-group">
       <label>Dano</label>
       <input type="text" name="system.dano" value="{{system.dano}}" placeholder="sw+1 corte" />
+    </div>
+    <div class="form-group">
+      <label>Tags</label>
+      <label><input class="equip-tag-empunhadura equip-tag-uma-mao" type="checkbox" {{#if equipTags.umaMao}}checked{{/if}} /> uma mão</label>
+      <label><input class="equip-tag-empunhadura equip-tag-duas-maos" type="checkbox" {{#if equipTags.duasMaos}}checked{{/if}} /> duas mãos</label>
+    </div>
+    <div class="form-group">
+      <label>Dano 1 mão</label>
+      <input type="text" name="system.empunhaduras.umaMao.dano" value="{{system.empunhaduras.umaMao.dano}}" placeholder="sw+1 cor / thr+1 imp" />
+    </div>
+    <div class="form-group">
+      <label>Perícias 1 mão</label>
+      <input type="text" name="system.empunhaduras.umaMao.pericias" value="{{system.empunhaduras.umaMao.pericias}}" placeholder="Espada Longa, Katana" />
+    </div>
+    <div class="form-group">
+      <label>Dano 2 mãos</label>
+      <input type="text" name="system.empunhaduras.duasMaos.dano" value="{{system.empunhaduras.duasMaos.dano}}" placeholder="sw+2 cor / thr+1 imp" />
+    </div>
+    <div class="form-group">
+      <label>Perícias 2 mãos</label>
+      <input type="text" name="system.empunhaduras.duasMaos.pericias" value="{{system.empunhaduras.duasMaos.pericias}}" placeholder="Espada de Duas Mãos" />
     </div>
     <div class="form-group">
       <label>Alcance</label>
@@ -199,10 +262,10 @@
     <div class="form-group">
       <label>Mod SM</label><input type="number" name="system.modificadores.SM" value="{{system.modificadores.SM}}" />
     </div>
-    <div class="form-group full">
+    <!-- <div class="form-group full">
       <label>Descrição</label>
       <textarea name="system.descricao">{{system.descricao}}</textarea>
-    </div>
+    </div> -->
     {{/if}}
 
   </section>

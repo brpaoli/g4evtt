@@ -14,10 +14,22 @@
         "dinheiro_inicial": 1000
       },
       "atributos": {
-        "ST": { "value": 10, "base": 10 },
-        "DX": { "value": 10, "base": 10 },
-        "IQ": { "value": 10, "base": 10 },
-        "HT": { "value": 10, "base": 10 }
+        "ST": {
+          "value": 10,
+          "base": 10
+        },
+        "DX": {
+          "value": 10,
+          "base": 10
+        },
+        "IQ": {
+          "value": 10,
+          "base": 10
+        },
+        "HT": {
+          "value": 10,
+          "base": 10
+        }
       },
       "secundarios": {
         "HP_bonus": 0,
@@ -28,14 +40,22 @@
         "Move_bonus": 0
       },
       "derivados": {
-        "hp": { "value": 10, "max": 10, "min": -30 },
-        "fp": { "value": 10, "max": 10, "min": -10 },
+        "hp": {
+          "value": 10,
+          "max": 10,
+          "min": -30
+        },
+        "fp": {
+          "value": 10,
+          "max": 10,
+          "min": -10
+        },
         "will": 10,
         "per": 10,
-        "basicSpeed": 5.00,
+        "basicSpeed": 5.0,
         "basicMove": 5,
         "dodge": 8,
-        "initiative": 5.00,
+        "initiative": 5.0,
         "BL": 20,
         "DR": 0,
         "thrust": "1d-2",
@@ -55,6 +75,53 @@
         "gasto": 0,
         "restante": 1000
       },
+      "notas": ""
+    },
+    "monstro": {
+      "identificacao": {
+        "tipo": "",
+        "descricao": "",
+        "habitat": "",
+        "TL": 0,
+        "SM": 0
+      },
+      "atributos": {
+        "ST": {
+          "value": 10
+        },
+        "DX": {
+          "value": 10
+        },
+        "IQ": {
+          "value": 6
+        },
+        "HT": {
+          "value": 10
+        }
+      },
+      "derivados": {
+        "hp": {
+          "value": 10,
+          "max": 10,
+          "min": -30
+        },
+        "fp": {
+          "value": 10,
+          "max": 10,
+          "min": -10
+        },
+        "will": 10,
+        "per": 10,
+        "basicSpeed": 5.0,
+        "basicMove": 5,
+        "dodge": 8,
+        "BL": 20,
+        "DR": 0,
+        "thrust": "1d-2",
+        "swing": "1d"
+      },
+      "ataques": [],
+      "tracos": "",
       "notas": ""
     }
   },
@@ -104,6 +171,8 @@
       "peso": 0,
       "DR": 0,
       "dano": "",
+      "empunhaduras": {},
+      "tags": [],
       "alcance": "",
       "cadencia": "",
       "municao": 0,
@@ -116,7 +185,10 @@
       "pontos": 0,
       "descricao": "",
       "modificadores": {
-        "ST": 0, "DX": 0, "IQ": 0, "HT": 0,
+        "ST": 0,
+        "DX": 0,
+        "IQ": 0,
+        "HT": 0,
         "SM": 0
       },
       "vantagens_incluidas": [],

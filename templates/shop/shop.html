@@ -1,0 +1,98 @@
+{{! templates/shop/shop.html }}
+<div class="gurps-shop">
+
+  {{! ===== TOPO: personagem + dinheiro + busca ===== }}
+  <div class="shop-topo">
+    <div class="shop-personagem">
+      <img src="{{actor.img}}" class="shop-actor-img" />
+      <div class="shop-actor-info">
+        <span class="shop-actor-nome">{{actor.name}}</span>
+        <div class="shop-dinheiro-row">
+          <span class="shop-dinheiro-item">
+            <span class="shop-d-label">Disponível</span>
+            <span class="shop-d-val {{#if (lt dinheiro.restante 0)}}negativo{{/if}}">
+              💰 ${{dinheiro.restante}}
+            </span>
+          </span>
+          <span class="shop-dinheiro-item">
+            <span class="shop-d-label">Gasto</span>
+            <span class="shop-d-val">${{dinheiro.gasto}}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="shop-busca-wrap">
+      <input class="shop-busca" type="text" placeholder="🔍 Buscar item..." value="{{busca}}" />
+      {{#if busca}}<button type="button" class="shop-busca-clear" title="Limpar">✕</button>{{/if}}
+    </div>
+  </div>
+
+  {{! ===== ABAS ===== }}
+  <nav class="shop-abas">
+    {{#each abas}}
+    <button type="button" class="shop-tab-btn {{#if ativo}}ativa{{/if}}" data-cat="{{id}}">
+      {{label}}
+    </button>
+    {{/each}}
+  </nav>
+
+  {{! ===== GRADE DE ITENS ===== }}
+  <div class="shop-grade-wrap">
+    {{#if itens.length}}
+    <div class="shop-grade">
+      {{#each itens}}
+      <div class="shop-card">
+        <div class="shop-card-header">
+          <img
+            src="{{img}}"
+            class="shop-item-img"
+            data-descricao="{{descricao}}"
+            title="{{nome}}"
+          />
+          <div class="shop-card-titulo">
+            <span class="shop-item-nome">{{nome}}</span>
+            <span class="shop-item-tipo">{{tipo}}</span>
+          </div>
+        </div>
+
+        <div class="shop-card-stats">
+          {{#if custo}}<div class="shop-stat"><span>💰</span><strong>${{custo}}</strong></div>{{/if}}
+          {{#if peso}}<div class="shop-stat"><span>⚖</span>{{peso}} kg</div>{{/if}}
+          {{#if dano}}<div class="shop-stat"><span>⚔️</span>{{dano}}</div>{{/if}}
+          {{#if DR}}<div class="shop-stat"><span>🛡</span>DR {{DR}}</div>{{/if}}
+          {{#if alcance}}<div class="shop-stat"><span>📏</span>{{alcance}}</div>{{/if}}
+        </div>
+
+        {{#if descricao}}
+        <div class="shop-card-desc">{{descricao}}</div>
+        {{/if}}
+
+        <div class="shop-card-footer">
+          <span class="shop-preco">
+            {{#if custo}}${{custo}}{{else}}Grátis{{/if}}
+          </span>
+          <button
+            type="button"
+            class="shop-comprar"
+            data-uuid="{{uuid}}"
+            data-custo="{{custo}}"
+            title="Comprar — ${{custo}}"
+          >
+            🪙 Comprar
+          </button>
+        </div>
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <div class="shop-vazio">
+      <span>Nenhum item encontrado.</span>
+    </div>
+    {{/if}}
+  </div>
+
+  {{! Tooltip flutuante para descrições longas }}
+  <div class="shop-tooltip" style="display:none"></div>
+
+</div>

@@ -5,9 +5,11 @@
 
 import { GURPS4eActor } from "./actor.mjs";
 import { GURPS4eItem } from "./item.mjs";
-import { GURPS4eActorSheet } from "./actor-sheet.mjs";
+import { GURPS4eActorSheet, GURPS4eMonsterSheet } from "./actor-sheet.mjs";
 import { GURPS4eItemSheet } from "./item-sheet.mjs";
 import { GURPS4eConfig } from "./config.mjs";
+import { GURPS4eShop } from "./shop.mjs";
+import { registrarCondicoes, GURPS4E_CONDITIONS } from "./conditions.mjs";
 
 /* -------------------------------------------- */
 /*  Inicialização do Sistema                     */
@@ -20,9 +22,25 @@ Hooks.once("init", function () {
     GURPS4eActor,
     GURPS4eItem,
     config: GURPS4eConfig,
+    shop:   GURPS4eShop,
+    conditions: GURPS4E_CONDITIONS,
   };
 
   CONFIG.GURPS4E = GURPS4eConfig;
+
+  // Registrar condições GURPS como StatusEffects do Foundry
+  registrarCondicoes();
+
+  // Registrar helpers Handlebars necessários para os templates
+  Handlebars.registerHelper("lt",  (a, b) => a <  b);
+  Handlebars.registerHelper("gt",  (a, b) => a >  b);
+  Handlebars.registerHelper("lte", (a, b) => a <= b);
+  Handlebars.registerHelper("gte", (a, b) => a >= b);
+  Handlebars.registerHelper("eq",  (a, b) => a === b);
+  Handlebars.registerHelper("ne",  (a, b) => a !== b);
+  Handlebars.registerHelper("and", (a, b) => a && b);
+  Handlebars.registerHelper("or",  (...args) => args.slice(0, -1).some(Boolean));
+  Handlebars.registerHelper("not", (a) => !a);
 
   // Registrar classes de documentos
   CONFIG.Actor.documentClass = GURPS4eActor;
@@ -37,6 +55,12 @@ Hooks.once("init", function () {
     types: ["personagem"],
     makeDefault: true,
     label: "GURPS4E.SheetPersonagem",
+  });
+
+  Actors.registerSheet("gurps4e-sistema", GURPS4eMonsterSheet, {
+    types: ["monstro"],
+    makeDefault: true,
+    label: "GURPS4E.SheetMonstro",
   });
 
   Items.registerSheet("gurps4e-sistema", GURPS4eItemSheet, {
@@ -86,14 +110,11 @@ Hooks.once("init", function () {
 async function preloadHandlebarsTemplates() {
   const templatePaths = [
     "systems/gurps4e-sistema/templates/actor/sheet.html",
-    "systems/gurps4e-sistema/templates/actor/tabs/atributos.html",
-    "systems/gurps4e-sistema/templates/actor/tabs/vantagens.html",
-    "systems/gurps4e-sistema/templates/actor/tabs/pericias.html",
-    "systems/gurps4e-sistema/templates/actor/tabs/equipamentos.html",
-    "systems/gurps4e-sistema/templates/actor/tabs/magias.html",
-    "systems/gurps4e-sistema/templates/actor/tabs/notas.html",
+    "systems/gurps4e-sistema/templates/actor/monster-sheet.html",
     "systems/gurps4e-sistema/templates/item/sheet.html",
     "systems/gurps4e-sistema/templates/chat/roll.html",
+    "systems/gurps4e-sistema/templates/chat/item-card.html",
+    "systems/gurps4e-sistema/templates/shop/shop.html",
   ];
   return loadTemplates(templatePaths);
 }
@@ -104,6 +125,8 @@ async function preloadHandlebarsTemplates() {
 
 Hooks.once("ready", function () {
   console.log("GURPS 4e | Sistema pronto.");
+  // Expor globalmente para macros
+  window.GURPS4E = { rollVs, Shop: GURPS4eShop };
 });
 
 Hooks.on("renderChatMessage", (message, html, data) => {
