@@ -25,6 +25,7 @@
   "styles": [
     "styles/gurps4e.css"
   ],
+
   "documentTypes": {
     "Actor": {
       "personagem": {},
@@ -128,8 +129,8 @@
   ],
   "socket": false,
   "url": "",
-  "manifest": "",
-  "download": "",
+  "manifest": "https://raw.githubusercontent.com/brpaoli/g4evtt/main/system.json",
+  "download": "https://github.com/brpaoli/g4evtt/archive/refs/heads/main.zip",
   "initiative": "3d6",
   "gridDistance": 1,
   "gridUnits": "m",
