@@ -1,595 +1,712 @@
-{{! templates/actor/sheet.html }}
+{{! templates/actor/sheet.html — GURPS 4e Redesign }}
 <form class="gurps4e-sheet" autocomplete="off">
 
-  {{! ===== CABEÇALHO ===== }}
-  <header class="sheet-header">
-    <img class="actor-portrait" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" />
-    <div class="sheet-header-fields">
-      <input class="actor-name" type="text" name="name" value="{{actor.name}}" />
-      <div class="header-row">
-        <div class="form-group inline">
-          <label>Jogador</label>
-          <input type="text" name="system.identificacao.jogador" value="{{system.identificacao.jogador}}" />
+  {{! ===== CABEÇALHO GLOBAL ===== }}
+  <header class="gs-header">
+
+    {{! Col 1: Nome + subtítulo }}
+    <div class="gs-header-left">
+      <input class="gs-name" type="text" name="name" value="{{actor.name}}" />
+      <div class="gs-subtitle">
+        <input class="gs-sub-input" type="text" name="system.identificacao.jogador"
+          value="{{system.identificacao.jogador}}" placeholder="Jogador" />
+        <span class="gs-sub-sep">·</span>
+        <input class="gs-sub-input" type="text" name="system.identificacao.raca"
+          value="{{system.identificacao.raca}}" placeholder="Raça" />
+        <span class="gs-sub-sep">·</span>
+        <span class="gs-sub-label">TL</span>
+        <input class="gs-sub-input gs-sub-num" type="number" name="system.identificacao.TL"
+          value="{{system.identificacao.TL}}" min="0" max="12" />
+        <span class="gs-sub-sep">·</span>
+        <span class="gs-sub-label">SM</span>
+        <input class="gs-sub-input gs-sub-num" type="number" name="system.identificacao.SM"
+          value="{{system.identificacao.SM}}" />
+      </div>
+    </div>
+
+    {{! Col 2: Grid de pontos 3 colunas + total/restantes }}
+    <div class="gs-header-center">
+      {{! Figma: 3 colunas de texto corrido, não grid 2×2 }}
+      <div class="gs-pontos-bar {{#if (lt system.pontos.restantes 0)}}overbudget{{/if}}">
+        <div class="gs-pontos-col">
+          <span class="gs-pts-item"><strong>ATRIBUTOS</strong>: {{system.pontos.gastos_atributos}}pts</span>
+          <span class="gs-pts-item"><strong>VANTAGENS</strong>: {{system.pontos.gastos_vantagens}}pts</span>
+          <span class="gs-pts-item"><strong>DESVANTAGENS</strong>: <strong class="gs-pts-neg">{{system.pontos.gastos_desvantagens}}pts</strong></span>
         </div>
-        <div class="form-group inline">
-          <label>Campanha</label>
-          <input type="text" name="system.identificacao.campanha" value="{{system.identificacao.campanha}}" />
+        <div class="gs-pontos-col">
+          <span class="gs-pts-item"><strong>PERÍCIAS</strong>: {{system.pontos.gastos_pericias}}pts</span>
+          <span class="gs-pts-item"><strong>MAGIAS</strong>: {{system.pontos.gastos_magias}}pts</span>
+          <span class="gs-pts-item"><strong>PODERES</strong>: —</span>
         </div>
-        <div class="form-group inline">
-          <label>Raça</label>
-          <input type="text" name="system.identificacao.raca" value="{{system.identificacao.raca}}" />
-        </div>
-        <div class="form-group inline">
-          <label>TL</label>
-          <input type="number" name="system.identificacao.TL" value="{{system.identificacao.TL}}" min="0" max="12" style="width:50px" />
-        </div>
-        <div class="form-group inline">
-          <label>SM</label>
-          <input type="number" name="system.identificacao.SM" value="{{system.identificacao.SM}}" style="width:50px" />
+        <div class="gs-pontos-col">
+          <span class="gs-pts-item"><strong>RAÇA</strong>: {{system.pontos.gastos_raca}}pts</span>
+          <span class="gs-pts-item {{#if (lt system.pontos.restantes 0)}}negativo{{/if}}">
+            <strong>RESTANTES: {{system.pontos.restantes}}pts</strong>
+          </span>
         </div>
       </div>
-
-      {{! Barra de pontos }}
-      <div class="pontos-bar {{#if (lt system.pontos.restantes 0)}}overbudget{{/if}}">
-        <span class="pontos-label">Pontos:</span>
-        <span class="pontos-total">
-          <input class="pts-input" type="number" name="system.pontos.total" value="{{system.pontos.total}}" style="width:50px" />
-        </span>
-        <span class="pontos-detalhe">
-          Atrib: <strong>{{system.pontos.gastos_atributos}}</strong> |
-          Vant: <strong>{{system.pontos.gastos_vantagens}}</strong> |
-          Desv: <strong>{{system.pontos.gastos_desvantagens}}</strong> |
-          Perí: <strong>{{system.pontos.gastos_pericias}}</strong> |
-          Mag: <strong>{{system.pontos.gastos_magias}}</strong> |
-          Raça: <strong>{{system.pontos.gastos_raca}}</strong>
-        </span>
-        <span class="pontos-restantes {{#if (lt system.pontos.restantes 0)}}negativo{{/if}}">
-          Restantes: <strong>{{system.pontos.restantes}}</strong>
+      <div class="gs-pontos-total-row">
+        <span class="gs-pts-total-label">Total:</span>
+        <input class="gs-pts-total-input" type="number" name="system.pontos.total" value="{{system.pontos.total}}" />
+        <span class="gs-pts-restantes {{#if (lt system.pontos.restantes 0)}}negativo{{/if}}">
+          RESTANTES: <strong>{{system.pontos.restantes}}pts</strong>
         </span>
       </div>
     </div>
+
+    {{! Col 3: Botões de página + Experiência }}
+    <div class="gs-header-right">
+      <nav class="gs-page-nav">
+        <button type="button" class="gs-page-btn active" data-page="personagem">PERSONAGEM</button>
+        <button type="button" class="gs-page-btn" data-page="equipamentos">EQUIPAMENTOS</button>
+      </nav>
+      <div class="gs-experiencia-box">
+        <span class="gs-exp-label">Experiência</span>
+        <input class="gs-exp-input" type="number" name="system.identificacao.experiencia"
+          value="{{system.identificacao.experiencia}}" />
+      </div>
+    </div>
+
   </header>
 
-  {{! ===== NAVEGAÇÃO POR ABAS ===== }}
-  <nav class="sheet-tabs" data-group="primary">
-    <a class="item" data-tab="atributos">Atributos</a>
-    <a class="item" data-tab="vantagens">Vantagens &amp; Desv.</a>
-    <a class="item" data-tab="pericias">Perícias</a>
-    <a class="item" data-tab="magias">Magias</a>
-    <a class="item" data-tab="equipamentos">Itens</a>
-    <a class="item" data-tab="notas">Notas</a>
-  </nav>
+  {{! ===== PÁGINA 1: PERSONAGEM ===== }}
+  <section class="gs-page active" data-page="personagem">
+    <div class="gs-layout-3col">
 
-  <section class="sheet-body">
+      {{! --- COLUNA ESQUERDA --- }}
+      <div class="gs-col gs-col-left">
 
-    {{! ===== ABA ATRIBUTOS ===== }}
-    <div class="tab" data-group="primary" data-tab="atributos">
+        <img class="gs-portrait" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" />
 
-      <div class="atributos-layout">
+        {{! Atributos Primários — hexágonos grandes com SVG do Figma }}
+        <div class="gs-hex-grid-primarios">
 
-        {{! Coluna: Primários }}
-        <div class="atrib-coluna">
-          <div class="coluna-primarios">
-          <h3 class="coluna-titulo">Primários</h3>
-            <div class="atrib-grupo atributos-primarios">
-              <div class="atrib-row">
-                <label>ST</label>
+          <div class="gs-hex-wrapper-lg">
+            <img class="gs-hex-bg-img" src="systems/gurps4e-sistema/assets/hex-lg-0.svg" alt="" />
+            <div class="gs-hex-inner-lg">
+              <button type="button" class="gs-hex-roll rolar-atributo" data-attr="ST" title="Rolar ST">
+              <span class="gs-hex-label">ST</span>
+            </button>
+              <input class="gs-hex-val-input atrib-effective-input" type="number"
+                data-attr="ST" value="{{system.atributos.ST.effective}}" />
+              <span class="gs-hex-pts">{{calcAtribPts "ST" system.atributos.ST.value}} pts</span>
+              
+            </div>
+          </div>
 
-                <div class="atrib-input-wrapper">
-                  <input
-                    type="number"
-                    name="system.atributos.ST.value"
-                    value="{{system.atributos.ST.value}}"
-                  />
+          <div class="gs-hex-wrapper-lg">
+            <img class="gs-hex-bg-img" src="systems/gurps4e-sistema/assets/hex-lg-0.svg" alt="" />
+            <div class="gs-hex-inner-lg">
+              <button type="button" class="gs-hex-roll rolar-atributo" data-attr="DX" title="Rolar DX"><span class="gs-hex-label">DX</span></button>
+              
+              <input class="gs-hex-val-input atrib-effective-input" type="number"
+                data-attr="DX" value="{{system.atributos.DX.effective}}" />
+              <span class="gs-hex-pts">{{calcAtribPts "DX" system.atributos.DX.value}} pts</span>
+              
+            </div>
+          </div>
 
-                  {{#if (ne system.atributos.ST.effective system.atributos.ST.value)}}
-                    <span class="atrib-effective">
-                      {{system.atributos.ST.effective}}
-                    </span>
-                  {{/if}}
-                </div>
-                <button type="button" class="rolar-atributo" data-attr="ST" title="Rolar ST">🎲</button>
-              </div>
-              <div class="atrib-row">
-                <label>DX</label>
-  <div class="atrib-input-wrapper">
-    <input
-      type="number"
-      name="system.atributos.DX.value"
-      value="{{system.atributos.DX.value}}"
-    />
+          <div class="gs-hex-wrapper-lg">
+            <img class="gs-hex-bg-img" src="systems/gurps4e-sistema/assets/hex-lg-0.svg" alt="" />
+            <div class="gs-hex-inner-lg">
+              <button type="button" class="gs-hex-roll rolar-atributo" data-attr="IQ" title="Rolar IQ"><span class="gs-hex-label">IQ</span></button>
+              
+              <input class="gs-hex-val-input atrib-effective-input" type="number"
+                data-attr="IQ" value="{{system.atributos.IQ.effective}}" />
+              <span class="gs-hex-pts">{{calcAtribPts "IQ" system.atributos.IQ.value}} pts</span>
+            </div>
+          </div>
 
-    {{#if (ne system.atributos.DX.effective system.atributos.DX.value)}}
-      <span class="atrib-effective">
-        {{system.atributos.DX.effective}}
-      </span>
-    {{/if}}
-  </div>
-                <button type="button" class="rolar-atributo" data-attr="DX" title="Rolar DX">🎲</button>
-              </div>
-              <div class="atrib-row">
-                <label>IQ</label>
-  <div class="atrib-input-wrapper">
-    <input
-      type="number"
-      name="system.atributos.IQ.value"
-      value="{{system.atributos.IQ.value}}"
-    />
+          <div class="gs-hex-wrapper-lg">
+            <img class="gs-hex-bg-img" src="systems/gurps4e-sistema/assets/hex-lg-0.svg" alt="" />
+            <div class="gs-hex-inner-lg">
+              <button type="button" class="gs-hex-roll rolar-atributo" data-attr="HT" title="Rolar HT"><span class="gs-hex-label">HT</span></button>
+              <input class="gs-hex-val-input atrib-effective-input" type="number"
+                data-attr="HT" value="{{system.atributos.HT.effective}}" />
+              <span class="gs-hex-pts">{{calcAtribPts "HT" system.atributos.HT.value}} pts</span>
+            </div>
+          </div>
 
-    {{#if (ne system.atributos.IQ.effective system.atributos.IQ.value)}}
-      <span class="atrib-effective">
-        {{system.atributos.IQ.effective}}
-      </span>
-    {{/if}}
-  </div>
-                <button type="button" class="rolar-atributo" data-attr="IQ" title="Rolar IQ">🎲</button>
-              </div>
-              <div class="atrib-row">
-                <label>HT</label>
-  <div class="atrib-input-wrapper">
-    <input
-      type="number"
-      name="system.atributos.HT.value"
-      value="{{system.atributos.HT.value}}"
-    />
+        </div>{{! fim gs-hex-grid-primarios }}
 
-    {{#if (ne system.atributos.HT.effective system.atributos.HT.value)}}
-      <span class="atrib-effective">
-        {{system.atributos.HT.effective}}
-      </span>
-    {{/if}}
-  </div>
-                <button type="button" class="rolar-atributo" data-attr="HT" title="Rolar HT">🎲</button>
+        {{! Atributos Derivados — hexágonos médios 4×3 com SVG do Figma }}
+        <div class="gs-hex-grid-derivados">
+
+          {{! Linha 1 }}
+          <div class="gs-hex-wrapper-sm">
+            <img class="gs-hex-bg-img-sm" src="systems/gurps4e-sistema/assets/hex-lg-0.svg" alt="" />
+            <div class="gs-hex-inner-sm">
+              <button type="button" class="gs-hex-roll-sm rolar-esquiva" title="Rolar Esquiva"><span class="gs-hex-sm-label">ESQUIVA</span></button>
+              <span class="gs-hex-sm-val">{{dodgeEff}}</span>
+              
+            </div>
+          </div>
+          <div class="gs-hex-wrapper-sm">
+            <img class="gs-hex-bg-img-sm" src="systems/gurps4e-sistema/assets/hex-sm-0.svg" alt="" />
+            <div class="gs-hex-inner-sm">
+              <button type="button" class="gs-hex-roll-sm rolar-bloqueio" title="Rolar Bloqueio"><span class="gs-hex-sm-label">BLOQUEIO</span></button>
+              <span class="gs-hex-sm-val">{{system.derivados.bloqueio}}</span>
+            </div>
+          </div>
+          <div class="gs-hex-wrapper-sm">
+            <img class="gs-hex-bg-img-sm" src="systems/gurps4e-sistema/assets/hex-sm-0.svg" alt="" />
+            <div class="gs-hex-inner-sm">
+              <span class="gs-hex-sm-label">DR TOTAL</span>
+              <span class="gs-hex-sm-val">{{system.derivados.DR}}</span>
+            </div>
+          </div>
+
+
+          {{! Linha 2 }}
+          <div class="gs-hex-wrapper-sm">
+            <img class="gs-hex-bg-img-sm" src="systems/gurps4e-sistema/assets/hex-sm-0.svg" alt="" />
+            <div class="gs-hex-inner-sm">
+              <button type="button" class="gs-hex-roll-sm rolar-aparar" title="Rolar Aparar"><span class="gs-hex-sm-label">APARAR</span></button>
+              <span class="gs-hex-sm-val">{{system.derivados.aparar}}</span>
+
+            </div>
+          </div>
+
+          <div class="gs-hex-wrapper-sm">
+            <img class="gs-hex-bg-img-sm" src="systems/gurps4e-sistema/assets/hex-sm-0.svg" alt="" />
+            <div class="gs-hex-inner-sm">
+              <span class="gs-hex-sm-label">FADIGA</span>
+              <div class="gs-hex-resource">
+                <input type="number" name="system.derivados.fp.value" value="{{system.derivados.fp.value}}" class="gs-hex-resource-cur" />
+                <span class="gs-hex-resource-sep">/</span>
+                <span class="gs-hex-resource-max">{{system.derivados.fp.max}}</span>
               </div>
             </div>
           </div>
-           <div class="atrib-row resource-row">
-              <label>HP</label>
-              <input type="number" name="system.derivados.hp.value" value="{{system.derivados.hp.value}}" />
-              <span class="sep">/</span>
-              <span class="readonly-val">{{system.derivados.hp.max}}</span>
-            </div>
-            <div class="atrib-row resource-row">
-              <label>FP</label>
-              <input type="number" name="system.derivados.fp.value" value="{{system.derivados.fp.value}}" />
-              <span class="sep">/</span>
-              <span class="readonly-val">{{system.derivados.fp.max}}</span>
-            </div>
-           <h3 class="coluna-titulo" style="margin-top:1rem">Peso Carregado</h3>
-          <div class="atrib-grupo carga">
-            <div class="atrib-row">
-              <label>Peso total</label>
-              <span class="readonly-val">{{pesoTotal}} kg</span>
-            </div>
-            <div class="atrib-row">
-              <label>Sobrecarga</label>
-              <span class="readonly-val">{{encumbrance.label}}</span>
+
+          <div class="gs-hex-wrapper-sm">
+            <img class="gs-hex-bg-img-sm" src="systems/gurps4e-sistema/assets/hex-sm-0.svg" alt="" />
+            <div class="gs-hex-inner-sm">
+              <span class="gs-hex-sm-label">PTS. VIDA</span>
+              <div class="gs-hex-resource">
+                <input type="number" name="system.derivados.hp.value" value="{{system.derivados.hp.value}}" class="gs-hex-resource-cur" />
+                <span class="gs-hex-resource-sep">/</span>
+                <span class="gs-hex-resource-max">{{system.derivados.hp.max}}</span>
+              </div>
             </div>
           </div>
-        </div>  
-        <div class="atrib-coluna">
-          <div class="coluna-derivados">
 
-          <h3 class="coluna-titulo">Derivados</h3>
-          <div class="atrib-grupo atributos-derivados">
-           
-            <div class="atrib-row">
-              <label>Vontade</label>
-              <span class="readonly-val large">{{system.derivados.will}}</span>
-              <button type="button" class="rolar-atributo" data-attr="Will" title="Rolar Vontade">🎲</button>
-            </div>
-            <div class="atrib-row">
-              <label>Percepção</label>
-              <span class="readonly-val large">{{system.derivados.per}}</span>
-              <button type="button" class="rolar-atributo" data-attr="Per" title="Rolar Percepção">🎲</button>
-            </div>
-            <div class="atrib-row">
-              <label>Vel. Básica</label>
-              <span class="readonly-val large">{{system.derivados.basicSpeed}}</span>
-            </div>
-            <div class="atrib-row">
-              <label>Mov. Básico</label>
-              <span class="readonly-val large">{{system.derivados.basicMove}}</span>
-            </div>
-            <div class="atrib-row">
-              <label>Esquiva</label>
-              <span class="readonly-val large">{{dodgeEff}}</span>
-              <button type="button" class="rolar-esquiva" title="Rolar Esquiva">🎲</button>
-            </div>
-            <div class="atrib-row">
-              <label>BL (kg)</label>
-              <span class="readonly-val large">{{system.derivados.BL}}</span>
-            </div>
-            <div class="atrib-row">
-              <label>DR Total</label>
-              <span class="readonly-val large">{{system.derivados.DR}}</span>
-            </div>
-            <div class="atrib-row">
-              <label>Impulso</label>
-              <span class="readonly-val large">{{system.derivados.thrust}}</span>
-            </div>
-            <div class="atrib-row">
-              <label>Golpe</label>
-              <span class="readonly-val large">{{system.derivados.swing}}</span>
-            </div>
+          
 
+          {{! Linha 3 }}
+          <div class="gs-hex-wrapper-sm">
+            <img class="gs-hex-bg-img-sm" src="systems/gurps4e-sistema/assets/hex-sm-0.svg" alt="" />
+            <div class="gs-hex-inner-sm">
+              <span class="gs-hex-sm-label">VEL. BÁS.</span>
+              <span class="gs-hex-sm-val">{{system.derivados.basicSpeed}}</span>
+            </div>
+          </div>
+          <div class="gs-hex-wrapper-sm">
+            <img class="gs-hex-bg-img-sm" src="systems/gurps4e-sistema/assets/hex-sm-0.svg" alt="" />
+            <div class="gs-hex-inner-sm">
+              <button type="button" class="gs-hex-roll-sm rolar-atributo" data-attr="Per" title="Rolar Percepção"><span class="gs-hex-sm-label">PERCEP.</span></button>
+              <span class="gs-hex-sm-val">{{system.derivados.per}}</span>
+            </div>
           </div>
 
+          <div class="gs-hex-wrapper-sm">
+            <img class="gs-hex-bg-img-sm" src="systems/gurps4e-sistema/assets/hex-sm-0.svg" alt="" />
+            <div class="gs-hex-inner-sm">
+              <span class="gs-hex-sm-label">STATUS</span>
+              <input class="gs-hex-val-input-sm" type="number"
+                name="system.identificacao.status" value="{{system.identificacao.status}}" />
+            </div>
+          </div>
+
+          
+
+          {{! Linha 4 }}
+          <div class="gs-hex-wrapper-sm">
+            <img class="gs-hex-bg-img-sm" src="systems/gurps4e-sistema/assets/hex-sm-0.svg" alt="" />
+            <div class="gs-hex-inner-sm">
+              <span class="gs-hex-sm-label">REAÇÃO</span>
+              <input class="gs-hex-val-input-sm" type="number"
+                name="system.identificacao.reacao" value="{{system.identificacao.reacao}}" />
+            </div>
+          </div>
+          <div class="gs-hex-wrapper-sm">
+            <img class="gs-hex-bg-img-sm" src="systems/gurps4e-sistema/assets/hex-sm-0.svg" alt="" />
+            <div class="gs-hex-inner-sm">
+              <span class="gs-hex-sm-label">REPUTAÇÃO</span>
+              <input class="gs-hex-val-input-sm" type="number"
+                name="system.identificacao.reputacao" value="{{system.identificacao.reputacao}}" />
+            </div>
+          </div>
+          <div class="gs-hex-wrapper-sm">
+            <img class="gs-hex-bg-img-sm" src="systems/gurps4e-sistema/assets/hex-sm-0.svg" alt="" />
+            <div class="gs-hex-inner-sm">
+              <button type="button" class="gs-hex-roll-sm rolar-atributo" data-attr="Will" title="Rolar Vontade"><span class="gs-hex-sm-label">VONTADE</span></button>              
+              
+              <span class="gs-hex-sm-val">{{system.derivados.will}}</span>
+
+            </div>
+          </div>
+
+        </div>{{! fim gs-hex-grid-derivados }}
+
+        {{! Ataque Base }}
+        <div class="gs-panel gs-ataque-base">
+          <h4 class="gs-panel-title">ATAQUE BASE</h4>
+          <div class="gs-ataque-row">
+            <span class="gs-ataque-label">Golpe de Balanço</span>
+            <span class="gs-ataque-val">{{system.derivados.swing}}</span>
+          </div>
+          <div class="gs-ataque-row">
+            <span class="gs-ataque-label">Golpe de Perfuração</span>
+            <span class="gs-ataque-val">{{system.derivados.thrust}}</span>
           </div>
         </div>
 
-        {{! Coluna: Secundários }}
-        <div class="atrib-coluna">
-
-          <h3 class="coluna-titulo">Dinheiro</h3>
-          <div class="atrib-grupo atributos-dinheiro">
-            <div class="atrib-row">
-              <label>Inicial ($)</label>
-              <input class="attr-input" type="number" name="system.dinheiro.inicial" value="{{system.dinheiro.inicial}}" />
-            </div>
-            <div class="atrib-row">
-              <label>Gasto ($)</label>
-              <span class="readonly-val">{{system.dinheiro.gasto}}</span>
-            </div>
-            <div class="atrib-row">
-              <label>Restante ($)</label>
-              <span class="readonly-val {{#if (lt system.dinheiro.restante 0)}}negativo{{/if}}">{{system.dinheiro.restante}}</span>
-            </div>
+        {{! Peso / Encumbrance }}
+        <div class="gs-panel gs-peso-panel">
+          <h4 class="gs-panel-title">PESO CARREGADO</h4>
+          <div class="gs-peso-row">
+            <span class="gs-peso-label">Carga Básica</span>
+            <span class="gs-peso-val">{{system.derivados.BL}} kg</span>
+          </div>
+          <div class="gs-peso-row">
+            <span class="gs-peso-label">Peso Total</span>
+            <span class="gs-peso-val">{{pesoTotal}} kg</span>
+          </div>
+          <div class="gs-peso-row">
+            <span class="gs-peso-label">Sobrecarga</span>
+            <span class="gs-peso-val">{{encumbrance.label}}</span>
+          </div>
+          <div class="gs-peso-row">
+            <span class="gs-peso-label">Mov. Efetivo</span>
+            <span class="gs-peso-val">{{movEfetivo}}</span>
           </div>
         </div>
 
+      </div>{{! fim gs-col-left }}
 
-      </div>
-    </div>
+      {{! --- COLUNA CENTRAL --- }}
+      <div class="gs-col gs-col-mid">
 
-    {{! ===== ABA VANTAGENS & DESVANTAGENS ===== }}
-    <div class="tab" data-group="primary" data-tab="vantagens">
-
-      <div class="vantdesv-layout">
-
-        {{! Vantagens }}
-        <div class="vantdesv-coluna">
-          <div class="section-header">
-            <h3>Vantagens <span class="pts-badge">{{system.pontos.gastos_vantagens}} pts</span></h3>
-            <button type="button" class="open-compendium" data-pack="vantagens" title="Abrir Compêndio de Vantagens">📖</button>
-            <button type="button" class="item-create btn-criar" data-type="vantagem" title="Adicionar vantagem">+</button>
+        {{! PERÍCIAS }}
+        <div class="gs-panel gs-pericias-panel">
+          <div class="gs-panel-header">
+            <h3 class="gs-panel-title">PERÍCIAS <span class="gs-pts-badge">{{system.pontos.gastos_pericias}} pts</span></h3>
+            <div class="gs-panel-actions">
+              <button type="button" class="gs-btn-icon open-compendium" data-pack="pericias" title="Compêndio de Perícias">📖</button>
+              <button type="button" class="gs-btn-icon item-create btn-criar" data-type="pericia" title="Adicionar perícia">+</button>
+            </div>
           </div>
-          <ol class="item-list">
-            {{#each vantagens}}
-            <li class="item" data-item-id="{{id}}">
-              <img src="{{img}}" class="item-img-small" />
-              <div class="item-info">
-                <span class="item-name">{{name}}</span>
-                <span class="item-pts">{{system.pontos}} pts</span>
-                {{#if system.niveis}}<span class="item-nivel">Nível {{system.niveis}}</span>{{/if}}
-              </div>
-              <div class="item-controls">
-                <button type="button" class="item-to-chat" title="Enviar ao chat">💬</button>
-                <button type="button" class="item-edit" title="Editar">✏️</button>
-                <button type="button" class="item-delete" title="Remover">🗑️</button>
-              </div>
-            </li>
-            {{else}}
-            <li class="item-empty">Nenhuma vantagem adicionada.</li>
-            {{/each}}
-          </ol>
-        </div>
+          <table class="gs-table">
+            <thead>
+              <tr>
+                <th class="gs-th-name">NOME</th>
+                <th class="gs-th-pts">PTS</th>
+                <th class="gs-th-nh">NH</th>
+                <th class="gs-th-act"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each pericias}}
+              <tr class="item gs-tr" data-item-id="{{id}}">
+                <td class="gs-td-name">
+                  <img src="{{img}}" class="item-img-tiny" />
+                  <span>{{name}}</span>
+                  {{#if system.especializacao}}<em class="gs-spec">({{system.especializacao}})</em>{{/if}}
+                </td>
+                <td class="gs-td-pts">
+                  <input class="pericia-pts gs-pts-input" type="number" value="{{system.pontos_gastos}}" min="1" />
+                </td>
+                <td class="gs-td-nh">{{system.nivel_efetivo}}</td>
+                <td class="gs-td-act">
+                  <button type="button" class="gs-btn-icon rolar-pericia" title="Rolar">🎲</button>
+                  <button type="button" class="gs-btn-icon item-edit" title="Editar">✏️</button>
+                  <button type="button" class="gs-btn-icon item-delete" title="Remover">🗑️</button>
+                </td>
+              </tr>
+              {{else}}
+              <tr><td colspan="4" class="gs-empty">Nenhuma perícia adicionada.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>{{! fim gs-pericias-panel }}
 
-        {{! Desvantagens }}
-        <div class="vantdesv-coluna">
-          <div class="section-header">
-            <h3>Desvantagens <span class="pts-badge negativo">{{system.pontos.gastos_desvantagens}} pts</span></h3>
-            <button type="button" class="open-compendium" data-pack="desvantagens" title="Abrir Compêndio de Desvantagens">📖</button>
-            <button type="button" class="item-create btn-criar" data-type="desvantagem" title="Adicionar desvantagem">+</button>
+        {{! MAGIAS }}
+        <div class="gs-panel gs-magias-panel">
+          <div class="gs-panel-header">
+            <h3 class="gs-panel-title">MAGIAS <span class="gs-pts-badge">{{system.pontos.gastos_magias}} pts</span></h3>
+            <div class="gs-panel-actions">
+              <button type="button" class="gs-btn-icon open-compendium" data-pack="magias" title="Compêndio de Magias">📖</button>
+              <button type="button" class="gs-btn-icon open-compendium" data-pack="poderes" title="Compêndio de Poderes">📖</button>
+              <button type="button" class="gs-btn-icon item-create btn-criar" data-type="magia" title="Adicionar magia">+</button>
+            </div>
           </div>
-          <ol class="item-list">
-            {{#each desvantagens}}
-            <li class="item" data-item-id="{{id}}">
-              <img src="{{img}}" class="item-img-small" />
-              <div class="item-info">
-                <span class="item-name">{{name}}</span>
-                <span class="item-pts negativo">{{system.pontos}} pts</span>
-              </div>
-              <div class="item-controls">
-                <button type="button" class="item-to-chat" title="Enviar ao chat">💬</button>
-                <button type="button" class="item-edit" title="Editar">✏️</button>
-                <button type="button" class="item-delete" title="Remover">🗑️</button>
-              </div>
-            </li>
-            {{else}}
-            <li class="item-empty">Nenhuma desvantagem adicionada.</li>
-            {{/each}}
-          </ol>
-        </div>
-
-      </div>
-
-      {{! Raças }}
-      <div class="section-header" style="margin-top: 1rem">
-        <h3>Raça</h3>
-        <button type="button" class="open-compendium" data-pack="racas" title="Abrir Compêndio de Raças">📖</button>
-        <button type="button" class="item-create btn-criar" data-type="raca">+</button>
-      </div>
-      <ol class="item-list">
-        {{#each racas}}
-        <li class="item" data-item-id="{{id}}">
-          <img src="{{img}}" class="item-img-small" />
-          <div class="item-info">
-            <span class="item-name">{{name}}</span>
-            <span class="item-pts">{{system.pontos}} pts</span>
+          {{#each magiasPorColegio}}
+          <div class="gs-colegio">
+            <h4 class="gs-colegio-titulo">{{@key}}</h4>
+            <table class="gs-table">
+              <thead>
+                <tr>
+                  <th class="gs-th-name">NOME</th>
+                  <th class="gs-th-pts">MANA</th>
+                  <th class="gs-th-pts">PTS</th>
+                  <th class="gs-th-nh">NH</th>
+                  <th class="gs-th-act"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {{#each this}}
+                <tr class="item gs-tr" data-item-id="{{id}}">
+                  <td class="gs-td-name">
+                    <img src="{{img}}" class="item-img-tiny" />
+                    {{name}}
+                  </td>
+                  <td class="gs-td-pts">{{system.custo_mana}}</td>
+                  <td class="gs-td-pts">
+                    <input class="pericia-pts gs-pts-input" type="number" value="{{system.pontos_gastos}}" min="1" />
+                  </td>
+                  <td class="gs-td-nh">{{system.nivel_efetivo}}</td>
+                  <td class="gs-td-act">
+                    <button type="button" class="gs-btn-icon rolar-pericia" title="Rolar">🎲</button>
+                    <button type="button" class="gs-btn-icon item-to-chat" title="Chat">💬</button>
+                    <button type="button" class="gs-btn-icon item-edit" title="Editar">✏️</button>
+                    <button type="button" class="gs-btn-icon item-delete" title="Remover">🗑️</button>
+                  </td>
+                </tr>
+                {{/each}}
+              </tbody>
+            </table>
           </div>
-          <div class="item-controls">
-            <button type="button" class="item-edit" title="Editar">✏️</button>
-            <button type="button" class="item-delete" title="Remover">🗑️</button>
-          </div>
-        </li>
-        {{else}}
-        <li class="item-empty">Nenhuma raça adicionada.</li>
-        {{/each}}
-      </ol>
-    </div>
-
-    {{! ===== ABA PERÍCIAS ===== }}
-    <div class="tab" data-group="primary" data-tab="pericias">
-      <div class="section-header">
-        <h3>Perícias <span class="pts-badge">{{system.pontos.gastos_pericias}} pts</span></h3>
-        <button type="button" class="open-compendium" data-pack="pericias" title="Abrir Compêndio de Perícias">📖</button>
-        <button type="button" class="item-create btn-criar" data-type="pericia">+</button>
-      </div>
-      <table class="item-table">
-        <thead>
-          <tr>
-            <th>Nome</th>
-            <th>Base</th>
-            <th>Dif.</th>
-            <th>Nível Rel.</th>
-            <th>Efetivo</th>
-            <th>Pts</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {{#each pericias}}
-          <tr class="item" data-item-id="{{id}}">
-            <td>
-              <img src="{{img}}" class="item-img-tiny" />
-              <span>{{name}}</span>
-              {{#if system.especializacao}}<em>({{system.especializacao}})</em>{{/if}}
-            </td>
-            <td>{{system.atributo_base}}</td>
-            <td>{{system.dificuldade}}</td>
-            <td>
-              <input class="pericia-pts" type="number" value="{{system.pontos_gastos}}" min="1" style="width:55px;text-align:center" />
-            </td>
-            <td class="text-center">{{system.nivel_efetivo}}</td>
-            <td></td>
-            <td class="item-controls-inline">
-              <button type="button" class="rolar-pericia" title="Rolar">🎲</button>
-              <button type="button" class="item-edit" title="Editar">✏️</button>
-              <button type="button" class="item-delete" title="Remover">🗑️</button>
-            </td>
-          </tr>
           {{else}}
-          <tr><td colspan="7" class="item-empty">Nenhuma perícia adicionada.</td></tr>
+          <p class="gs-empty">Nenhuma magia adicionada.</p>
           {{/each}}
-        </tbody>
-      </table>
-    </div>
+        </div>{{! fim gs-magias-panel }}
 
-    {{! ===== ABA MAGIAS ===== }}
-    <div class="tab" data-group="primary" data-tab="magias">
-      <div class="section-header">
-        <h3>Magias <span class="pts-badge">{{system.pontos.gastos_magias}} pts</span></h3>
-        <button type="button" class="open-compendium" data-pack="magias" title="Abrir Compêndio de Magias">📖</button>
-        <button type="button" class="open-compendium" data-pack="poderes" title="Abrir Compêndio de Poderes">📖</button>
-        <button type="button" class="item-create btn-criar" data-type="magia">+</button>
-      </div>
+      </div>{{! fim gs-col-mid }}
 
-      {{#each magiasPorColegio}}
-      <div class="colegio-section">
-        <h4 class="colegio-titulo">{{@key}}</h4>
-        <table class="item-table">
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>Mana</th>
-              <th>Duração</th>
-              <th>Nível Rel.</th>
-              <th>Efetivo</th>
-              <th>Pts</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {{#each this}}
-            <tr class="item" data-item-id="{{id}}">
-              <td>
-                <img src="{{img}}" class="item-img-tiny" />
-                {{name}}
-              </td>
-              <td>{{system.custo_mana}}</td>
-              <td>{{system.duracao}}</td>
-              <td>
-                <input class="pericia-pts" type="number" value="{{system.pontos_gastos}}" min="1" style="width:55px;text-align:center" />
-              </td>
-              <td class="text-center">{{system.nivel_efetivo}}</td>
-              <td></td>
-              <td class="item-controls-inline">
-                <button type="button" class="rolar-pericia" title="Rolar">🎲</button>
-                <button type="button" class="item-to-chat" title="Chat">💬</button>
-                <button type="button" class="item-edit" title="Editar">✏️</button>
-                <button type="button" class="item-delete" title="Remover">🗑️</button>
-              </td>
-            </tr>
-            {{/each}}
-          </tbody>
-        </table>
-      </div>
-      {{else}}
-      <p class="item-empty">Nenhuma magia adicionada.</p>
-      {{/each}}
-    </div>
+      {{! --- COLUNA DIREITA --- }}
+      <div class="gs-col gs-col-right">
 
-    {{! ===== ABA EQUIPAMENTOS ===== }}
-    <div class="tab" data-group="primary" data-tab="equipamentos">
-
-      {{! ===== BARRA SUPERIOR: Dinheiro + Botão Loja ===== }}
-      <div class="itens-dinheiro-bar">
-        <span class="dinheiro-label">💰 Dinheiro</span>
-        <div class="dinheiro-campo">
-          <label>Inicial ($)</label>
-          <input class="attr-input" type="number" name="system.dinheiro.inicial" value="{{system.dinheiro.inicial}}" style="width:80px" />
-        </div>
-        <div class="dinheiro-campo">
-          <label>Gasto ($)</label>
-          <span class="readonly-val">{{system.dinheiro.gasto}}</span>
-        </div>
-        <div class="dinheiro-campo">
-          <label>Restante ($)</label>
-          <span class="readonly-val {{#if (lt system.dinheiro.restante 0)}}negativo{{/if}}"><strong>{{system.dinheiro.restante}}</strong></span>
-        </div>
-        <div class="dinheiro-campo">
-          <label>Peso</label>
-          <span class="readonly-val">{{pesoTotal}} kg</span>
-        </div>
-        <button type="button" class="btn-abrir-loja" title="Abrir Loja de Itens">
-          🏪 Loja
-        </button>
-      </div>
-
-      {{! ===== SEÇÃO: EQUIPAMENTOS (armas, armaduras, escudos) ===== }}
-      <div class="itens-secao">
-        <div class="itens-secao-header">
-          <span class="itens-secao-titulo">⚔️ Equipamentos</span>
-          <div class="itens-secao-acoes">
-            <button type="button" class="open-compendium" data-pack="equipamentos" title="Compêndio">📖</button>
-            <button type="button" class="item-create btn-criar" data-type="equipamento" data-categoria="equipamento">+</button>
+        {{! VANTAGENS }}
+        <div class="gs-panel gs-vant-panel">
+          <div class="gs-panel-header">
+            <h3 class="gs-panel-title">VANTAGENS <span class="gs-pts-badge">{{system.pontos.gastos_vantagens}} pts</span></h3>
+            <div class="gs-panel-actions">
+              <button type="button" class="gs-btn-icon open-compendium" data-pack="vantagens" title="Compêndio">📖</button>
+              <button type="button" class="gs-btn-icon item-create btn-criar" data-type="vantagem" title="Adicionar">+</button>
+            </div>
           </div>
-        </div>
-        <table class="item-table itens-table">
-          <thead>
-            <tr><th>Nome</th><th>Tipo</th><th>Dano / DR</th><th>Peso</th><th>Custo</th><th>Qtd</th><th>Eq.</th><th></th></tr>
-          </thead>
-          <tbody>
-            {{#each itensEquipamento}}
-            <tr class="item {{#if system.equipped}}equipped{{/if}}" data-item-id="{{id}}">
-              <td>
-                <img src="{{img}}" class="item-img-tiny" /> {{name}}
-                {{#if system.tags}}
-                  <div class="item-tags">{{system.tags}}</div>
-                {{/if}}
-              </td>
-              <td>{{system.tipo}}</td>
-              <td>
-                {{#if system.empunhaduras.umaMao.dano}}
-                  1M: {{system.empunhaduras.umaMao.dano}}
-                  {{#if system.empunhaduras.duasMaos.dano}}<br />2M: {{system.empunhaduras.duasMaos.dano}}{{/if}}
-                {{else}}
-                  {{#if system.dano}}{{system.dano}}{{/if}}
-                {{/if}}
-                {{#if system.DR}} DR{{system.DR}}{{/if}}
-              </td>
-              <td>{{system.peso}} kg</td>
-              <td>${{system.custo}}</td>
-              <td><input class="equip-qtd" type="number" value="{{system.quantidade}}" min="1" style="width:45px" /></td>
-              <td style="text-align:center"><input type="checkbox" class="item-equip" {{#if system.equipped}}checked{{/if}} /></td>
-              <td><div class="item-controls">
-                <a class="item-to-chat">💬</a>
-                <a class="item-edit">✏️</a>
-                <a class="item-delete">🗑️</a>
-              </div></td>
-            </tr>
-            {{else}}
-            <tr><td colspan="8" class="item-empty">Nenhum equipamento.</td></tr>
-            {{/each}}
-          </tbody>
-        </table>
-      </div>
+          <table class="gs-table">
+            <thead>
+              <tr>
+                <th class="gs-th-name">NOME</th>
+                <th class="gs-th-pts">PTS</th>
+                <th class="gs-th-act"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each vantagens}}
+              <li class="item gs-tr-li" data-item-id="{{id}}" style="display:table-row">
+                <tr>
+                <td class="gs-td-name">
+                  <img src="{{img}}" class="item-img-tiny" />
+                  <span>{{name}}</span>
+                  {{#if (itemHasLevels this)}}
+                  <input class="item-nivel-input gs-nivel-input" type="number" value="{{system.niveis}}" min="0" title="Nível" />
+                  {{/if}}
+                </td>
+                <td class="gs-td-pts gs-pts-gold">{{itemPointCost this}} pts</td>
+                <td class="gs-td-act">
+                  <button type="button" class="gs-btn-icon item-to-chat" title="Chat">💬</button>
+                  <button type="button" class="gs-btn-icon item-edit" title="Editar">✏️</button>
+                  <button type="button" class="gs-btn-icon item-delete" title="Remover">🗑️</button>
+                </td>
+                </tr>
+              </li>
+              {{else}}
+              <tr><td colspan="3" class="gs-empty">Nenhuma vantagem.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>{{! fim gs-vant-panel }}
 
-      {{! ===== SEÇÃO: CONSUMÍVEIS ===== }}
-      <div class="itens-secao">
-        <div class="itens-secao-header">
-          <span class="itens-secao-titulo">🧪 Consumíveis</span>
-          <div class="itens-secao-acoes">
-            <button type="button" class="open-compendium" data-pack="consumiveis" title="Compêndio">📖</button>
-            <button type="button" class="item-create btn-criar" data-type="equipamento" data-categoria="consumivel">+</button>
+        {{! DESVANTAGENS }}
+        <div class="gs-panel gs-desv-panel">
+          <div class="gs-panel-header">
+            <h3 class="gs-panel-title">DESVANTAGENS <span class="gs-pts-badge gs-pts-badge-neg">{{system.pontos.gastos_desvantagens}} pts</span></h3>
+            <div class="gs-panel-actions">
+              <button type="button" class="gs-btn-icon open-compendium" data-pack="desvantagens" title="Compêndio">📖</button>
+              <button type="button" class="gs-btn-icon item-create btn-criar" data-type="desvantagem" title="Adicionar">+</button>
+            </div>
           </div>
-        </div>
-        <table class="item-table itens-table">
-          <thead>
-            <tr><th>Nome</th><th>Tipo</th><th>Efeito / Notas</th><th>Peso</th><th>Custo</th><th>Qtd</th><th></th></tr>
-          </thead>
-          <tbody>
-            {{#each itensConsumivel}}
-            <tr class="item" data-item-id="{{id}}">
-              <td><img src="{{img}}" class="item-img-tiny" /> {{name}}</td>
-              <td>{{system.tipo}}</td>
-              <td>{{system.notas}}</td>
-              <td>{{system.peso}} kg</td>
-              <td>${{system.custo}}</td>
-              <td><input class="equip-qtd" type="number" value="{{system.quantidade}}" min="1" style="width:45px" /></td>
-              <td><div class="item-controls">
-                <a class="item-to-chat">💬</a>
-                <a class="item-edit">✏️</a>
-                <a class="item-delete">🗑️</a>
-              </div></td>
-            </tr>
-            {{else}}
-            <tr><td colspan="7" class="item-empty">Nenhum consumível.</td></tr>
-            {{/each}}
-          </tbody>
-        </table>
-      </div>
+          <table class="gs-table">
+            <thead>
+              <tr>
+                <th class="gs-th-name">NOME</th>
+                <th class="gs-th-pts">PTS</th>
+                <th class="gs-th-act"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each desvantagens}}
+              <li class="item gs-tr-li" data-item-id="{{id}}" style="display:table-row">
+                <tr>
+                <td class="gs-td-name">
+                  <img src="{{img}}" class="item-img-tiny" />
+                  <span>{{name}}</span>
+                  {{#if (itemHasLevels this)}}
+                  <input class="item-nivel-input gs-nivel-input" type="number" value="{{system.niveis}}" min="0" title="Nível" />
+                  {{/if}}
+                </td>
+                
+                <td class="gs-td-pts gs-pts-neg">{{itemPointCost this}} pts</td>
+                <td class="gs-td-act">
+                  <button type="button" class="gs-btn-icon item-to-chat" title="Chat">💬</button>
+                  <button type="button" class="gs-btn-icon item-edit" title="Editar">✏️</button>
+                  <button type="button" class="gs-btn-icon item-delete" title="Remover">🗑️</button>
+                </td>
+                </tr>
+              </li>
+              {{else}}
+              <tr><td colspan="3" class="gs-empty">Nenhuma desvantagem.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>{{! fim gs-desv-panel }}
 
-      {{! ===== SEÇÃO: MOCHILA ===== }}
-      <div class="itens-secao">
-        <div class="itens-secao-header">
-          <span class="itens-secao-titulo">🎒 Mochila</span>
-          <div class="itens-secao-acoes">
-            <button type="button" class="open-compendium" data-pack="mochila" title="Compêndio">📖</button>
-            <button type="button" class="item-create btn-criar" data-type="equipamento" data-categoria="mochila">+</button>
+        {{! RAÇA }}
+        <div class="gs-panel gs-raca-panel">
+          <div class="gs-panel-header">
+            <h3 class="gs-panel-title">RAÇA</h3>
+            <div class="gs-panel-actions">
+              <button type="button" class="gs-btn-icon open-compendium" data-pack="racas" title="Compêndio">📖</button>
+              <button type="button" class="gs-btn-icon item-create btn-criar" data-type="raca" title="Adicionar">+</button>
+            </div>
           </div>
-        </div>
-        <table class="item-table itens-table">
-          <thead>
-            <tr><th>Nome</th><th>Tipo</th><th>Notas</th><th>Peso</th><th>Custo</th><th>Qtd</th><th></th></tr>
-          </thead>
-          <tbody>
-            {{#each itensMochila}}
-            <tr class="item" data-item-id="{{id}}">
-              <td><img src="{{img}}" class="item-img-tiny" /> {{name}}</td>
-              <td>{{system.tipo}}</td>
-              <td>{{system.notas}}</td>
-              <td>{{system.peso}} kg</td>
-              <td>${{system.custo}}</td>
-              <td><input class="equip-qtd" type="number" value="{{system.quantidade}}" min="1" style="width:45px" /></td>
-              <td><div class="item-controls">
-                <a class="item-to-chat">💬</a>
-                <a class="item-edit">✏️</a>
-                <a class="item-delete">🗑️</a>
-              </div></td>
-            </tr>
+          <ol class="gs-raca-list">
+            {{#each racas}}
+            <li class="item gs-raca-item" data-item-id="{{id}}">
+              <img src="{{img}}" class="item-img-tiny" />
+              <span class="gs-raca-name">{{name}}</span>
+              <span class="gs-pts-gold">{{system.pontos}} pts</span>
+              <div class="gs-td-act">
+                <button type="button" class="gs-btn-icon item-edit" title="Editar">✏️</button>
+                <button type="button" class="gs-btn-icon item-delete" title="Remover">🗑️</button>
+              </div>
+            </li>
             {{else}}
-            <tr><td colspan="7" class="item-empty">Mochila vazia.</td></tr>
+            <li class="gs-empty">Nenhuma raça adicionada.</li>
             {{/each}}
-          </tbody>
-        </table>
-      </div>
+          </ol>
+        </div>{{! fim gs-raca-panel }}
 
-    </div>
+      </div>{{! fim gs-col-right }}
+
+    </div>{{! fim gs-layout-3col }}
+  </section>{{! fim page personagem }}
 
 
-    {{! ===== ABA NOTAS ===== }}
-    <div class="tab" data-group="primary" data-tab="notas">
-      <div class="form-group full">
-        <label>Aparência / Descrição Física</label>
-        <textarea name="system.identificacao.aparencia" rows="4">{{system.identificacao.aparencia}}</textarea>
-      </div>
-      <div class="form-group full">
-        <label>Notas Gerais</label>
-        <textarea name="system.notas" rows="10">{{system.notas}}</textarea>
-      </div>
-    </div>
+  {{! ===== PÁGINA 2: EQUIPAMENTOS ===== }}
+  <section class="gs-page" data-page="equipamentos">
+    <div class="gs-layout-3col">
 
-  </section>
+      {{! --- COLUNA ESQUERDA --- }}
+      <div class="gs-col gs-col-left">
+
+        <img class="gs-portrait" src="{{actor.img}}" data-edit="img" title="{{actor.name}}" />
+
+        <div class="gs-panel gs-historia-panel">
+          <h4 class="gs-panel-title">HISTÓRIA</h4>
+          <textarea class="gs-historia-text" name="system.identificacao.historia"
+            rows="18">{{system.identificacao.historia}}</textarea>
+        </div>
+
+      </div>{{! fim gs-col-left equip }}
+
+      {{! --- COLUNA CENTRAL (larga) --- }}
+      <div class="gs-col gs-col-mid-wide">
+
+        {{! EQUIPAMENTOS }}
+        <div class="gs-panel gs-equip-panel">
+          <div class="gs-panel-header">
+            <h3 class="gs-panel-title">EQUIPAMENTOS</h3>
+            <div class="gs-panel-actions">
+              <button type="button" class="gs-btn-icon open-compendium" data-pack="equipamentos" title="Compêndio">📖</button>
+              <button type="button" class="gs-btn-icon item-create btn-criar" data-type="equipamento" data-categoria="equipamento" title="Adicionar">+</button>
+            </div>
+          </div>
+          <table class="gs-table gs-equip-table">
+            <thead>
+              <tr>
+                <th class="gs-th-name">NOME</th>
+                <th>TIPO</th>
+                <th>PESO</th>
+                <th>CUSTO</th>
+                <th>QTD.</th>
+                <th>EQ.</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each itensEquipamento}}
+              <tr class="item gs-tr {{#if system.equipped}}gs-equipped{{/if}}" data-item-id="{{id}}">
+                <td class="gs-td-name">
+                  <img src="{{img}}" class="item-img-tiny" />
+                  <span>{{name}}</span>
+                  {{#if system.tags}}<div class="gs-item-tags">{{system.tags}}</div>{{/if}}
+                </td>
+                <td class="gs-td-center">{{system.tipo}}</td>
+                <td class="gs-td-center">{{system.peso}}kg</td>
+                <td class="gs-td-center">${{system.custo}}</td>
+                <td class="gs-td-center">
+                  <input class="equip-qtd gs-qtd-input" type="number" value="{{system.quantidade}}" min="1" />
+                </td>
+                <td class="gs-td-center">
+                  <input type="checkbox" class="item-equip gs-checkbox" {{#if system.equipped}}checked{{/if}} />
+                </td>
+                <td class="gs-td-act">
+                  <button type="button" class="gs-btn-icon item-to-chat" title="Chat">💬</button>
+                  <button type="button" class="gs-btn-icon item-edit" title="Editar">✏️</button>
+                  <button type="button" class="gs-btn-icon item-delete" title="Remover">🗑️</button>
+                </td>
+              </tr>
+              {{else}}
+              <tr><td colspan="7" class="gs-empty">Nenhum equipamento.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+
+        {{! CONSUMÍVEIS }}
+        <div class="gs-panel gs-equip-panel">
+          <div class="gs-panel-header">
+            <h3 class="gs-panel-title">CONSUMÍVEIS</h3>
+            <div class="gs-panel-actions">
+              <button type="button" class="gs-btn-icon open-compendium" data-pack="consumiveis" title="Compêndio">📖</button>
+              <button type="button" class="gs-btn-icon item-create btn-criar" data-type="equipamento" data-categoria="consumivel" title="Adicionar">+</button>
+            </div>
+          </div>
+          <table class="gs-table gs-equip-table">
+            <thead>
+              <tr>
+                <th class="gs-th-name">NOME</th>
+                <th>TIPO</th>
+                <th>PESO</th>
+                <th>CUSTO</th>
+                <th>QTD.</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each itensConsumivel}}
+              <tr class="item gs-tr" data-item-id="{{id}}">
+                <td class="gs-td-name">
+                  <img src="{{img}}" class="item-img-tiny" />
+                  <span>{{name}}</span>
+                </td>
+                <td class="gs-td-center">{{system.tipo}}</td>
+                <td class="gs-td-center">{{system.peso}}kg</td>
+                <td class="gs-td-center">${{system.custo}}</td>
+                <td class="gs-td-center">
+                  <input class="equip-qtd gs-qtd-input" type="number" value="{{system.quantidade}}" min="1" />
+                </td>
+                <td class="gs-td-act">
+                  <button type="button" class="gs-btn-icon item-to-chat" title="Chat">💬</button>
+                  <button type="button" class="gs-btn-icon item-edit" title="Editar">✏️</button>
+                  <button type="button" class="gs-btn-icon item-delete" title="Remover">🗑️</button>
+                </td>
+              </tr>
+              {{else}}
+              <tr><td colspan="6" class="gs-empty">Nenhum consumível.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+
+        {{! MOCHILA }}
+        <div class="gs-panel gs-equip-panel">
+          <div class="gs-panel-header">
+            <h3 class="gs-panel-title">MOCHILA</h3>
+            <div class="gs-panel-actions">
+              <button type="button" class="gs-btn-icon open-compendium" data-pack="mochila" title="Compêndio">📖</button>
+              <button type="button" class="gs-btn-icon item-create btn-criar" data-type="equipamento" data-categoria="mochila" title="Adicionar">+</button>
+            </div>
+          </div>
+          <table class="gs-table gs-equip-table">
+            <thead>
+              <tr>
+                <th class="gs-th-name">NOME</th>
+                <th>TIPO</th>
+                <th>PESO</th>
+                <th>CUSTO</th>
+                <th>QTD.</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each itensMochila}}
+              <tr class="item gs-tr" data-item-id="{{id}}">
+                <td class="gs-td-name">
+                  <img src="{{img}}" class="item-img-tiny" />
+                  <span>{{name}}</span>
+                </td>
+                <td class="gs-td-center">{{system.tipo}}</td>
+                <td class="gs-td-center">{{system.peso}}kg</td>
+                <td class="gs-td-center">${{system.custo}}</td>
+                <td class="gs-td-center">
+                  <input class="equip-qtd gs-qtd-input" type="number" value="{{system.quantidade}}" min="1" />
+                </td>
+                <td class="gs-td-act">
+                  <button type="button" class="gs-btn-icon item-to-chat" title="Chat">💬</button>
+                  <button type="button" class="gs-btn-icon item-edit" title="Editar">✏️</button>
+                  <button type="button" class="gs-btn-icon item-delete" title="Remover">🗑️</button>
+                </td>
+              </tr>
+              {{else}}
+              <tr><td colspan="6" class="gs-empty">Mochila vazia.</td></tr>
+              {{/each}}
+            </tbody>
+          </table>
+        </div>
+
+      </div>{{! fim gs-col-mid-wide }}
+
+      {{! --- COLUNA DIREITA (estreita) --- }}
+      <div class="gs-col gs-col-right-narrow">
+
+        {{! RECURSOS }}
+        <div class="gs-panel gs-recursos-panel">
+          <h3 class="gs-panel-title">RECURSOS</h3>
+          <div class="gs-recurso-row">
+            <span class="gs-recurso-label">INICIAL</span>
+            <input class="gs-recurso-input attr-input" type="number"
+              name="system.dinheiro.inicial" value="{{system.dinheiro.inicial}}" />
+          </div>
+          <div class="gs-recurso-row">
+            <span class="gs-recurso-label">GASTO</span>
+            <span class="gs-recurso-val">$<strong>{{system.dinheiro.gasto}}</strong></span>
+          </div>
+          <div class="gs-recurso-row">
+            <span class="gs-recurso-label">RESTANTE</span>
+            <span class="gs-recurso-val {{#if (lt system.dinheiro.restante 0)}}negativo{{/if}}">
+              $<strong>{{system.dinheiro.restante}}</strong>
+            </span>
+          </div>
+          <button type="button" class="gs-btn-loja btn-abrir-loja" title="Abrir Loja">
+            🏪 LOJA
+          </button>
+        </div>
+
+        {{! ANOTAÇÕES }}
+        <div class="gs-panel gs-anotacoes-panel">
+          <h3 class="gs-panel-title">ANOTAÇÕES</h3>
+          <textarea class="gs-anotacoes-text" name="system.notas"
+            rows="22">{{system.notas}}</textarea>
+        </div>
+
+      </div>{{! fim gs-col-right-narrow }}
+
+    </div>{{! fim gs-layout-3col equip }}
+  </section>{{! fim page equipamentos }}
+
 </form>

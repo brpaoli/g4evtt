@@ -9,35 +9,57 @@
     <div class="item-tags">
       <span class="item-type-label">{{item.type}}</span>
 
-      {{! Tags de empunhadura }}
       {{#if (eq item.type "equipamento")}}
         {{#if equipTags.umaMao}}
-          <span class="item-tag tag-empunhadura">Uma mão</span>
+          <span class="item-type-label">Uma mão</span>
         {{/if}}
         {{#if equipTags.duasMaos}}
-          <span class="item-tag tag-empunhadura">Duas mãos</span>
+          <span class="item-type-label">Duas mãos</span>
         {{/if}}
       {{/if}}
 
-      {{! Tags de vantagem/desvantagem }}
       {{#if (or (eq item.type "vantagem") (eq item.type "desvantagem"))}}
-        <span class="item-tag tag-pontos">{{system.pontos}} pts</span>
-        {{#if system.categoria}}
-          <span class="item-tag tag-categoria">{{system.categoria}}</span>
-        {{/if}}
+
+        <span class="item-type-label">
+          {{custoTotal}} pts
+        </span>
+
+        <span class="item-type-label">
+
+            <span class="item-tag categoria">
+              {{system.categoria}}
+            </span>
+
+        </span>
+
       {{/if}}
 
-      {{! Tags de perícia }}
       {{#if (eq item.type "pericia")}}
-        <span class="item-tag tag-atributo">{{lookup config.atributosBase system.atributo_base}}</span>
-        <span class="item-tag tag-dificuldade">{{lookup config.dificuldades system.dificuldade}}</span>
+
+        <span class="item-type-label">
+          {{lookup config.atributosBase system.atributo_base}}
+        </span>
+
+        <span class="item-type-label">
+          {{lookup config.dificuldades system.dificuldade}}
+        </span>
+
       {{/if}}
     </div>
 
-    {{! Tags de metadado do equipamento (TL, Peso, Custo, DR, Dano, Alcance) }}
+    {{! ── Tags de metadado: Equipamento ── }}
     {{#if (eq item.type "equipamento")}}
     <div class="item-meta-tags">
       {{#each metaTags}}
+        <span class="item-tag {{cls}}">{{label}}</span>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{! ── Tags de metadado: Magia ── }}
+    {{#if (eq item.type "magia")}}
+    <div class="item-meta-tags">
+      {{#each magiaTags}}
         <span class="item-tag {{cls}}">{{label}}</span>
       {{/each}}
     </div>
@@ -52,27 +74,25 @@
   <section class="item-body">
 
     {{! VANTAGEM / DESVANTAGEM }}
-    <!-- {{#if (or (eq item.type "vantagem") (eq item.type "desvantagem"))}}
+    {{#if (or (eq item.type "vantagem") (eq item.type "desvantagem"))}}
     <div class="form-group">
-      <label>Pontos</label>
+      <label>Custo Base</label>
       <input type="number" name="system.pontos" value="{{system.pontos}}" />
     </div>
     <div class="form-group">
       <label>Categorias (tags)</label>
       <input type="text" name="system.categoria" value="{{system.categoria}}" placeholder="mental, physical, social, exotic..." />
     </div>
+    {{#if temNiveis}}
     <div class="form-group">
       <label>Níveis</label>
-      <input type="number" name="system.niveis" value="{{system.niveis}}" min="1" />
+      <input type="number" name="system.niveis" value="{{system.niveis}}" min="0" />
     </div>
     <div class="form-group">
       <label>Pontos por Nível Adicional</label>
       <input type="number" name="system.pontos_por_nivel" value="{{system.pontos_por_nivel}}" />
     </div>
-    <!-- <div class="form-group full">
-      <label>Descrição</label>
-      <textarea name="system.descricao">{{system.descricao}}</textarea>
-    </div> -->
+    {{/if}}
     {{/if}}
 
     {{! PERÍCIA }}
@@ -190,28 +210,40 @@
       <label>Peso (kg)</label>
       <input type="number" name="system.peso" value="{{system.peso}}" min="0" step="0.1" />
     </div>
+    {{#if system.DR}}
     <div class="form-group">
-      <label>DR (Proteção)</label>
+      <label>DR</label>
       <input type="number" name="system.DR" value="{{system.DR}}" min="0" />
     </div>
+    {{/if}}
+    {{#if system.dano}}
     <div class="form-group">
       <label>Dano</label>
       <input type="text" name="system.dano" value="{{system.dano}}" placeholder="sw+1 corte" />
     </div>
-    <div class="form-group">
+    {{/if}}
+    {{! Tags de empunhadura — só exibir checkboxes se pelo menos uma estiver ativa }}
+    {{#if (or equipTags.umaMao equipTags.duasMaos)}}
+    <!-- <div class="form-group">
       <label>Tags</label>
       <label><input class="equip-tag-empunhadura equip-tag-uma-mao" type="checkbox" {{#if equipTags.umaMao}}checked{{/if}} /> uma mão</label>
       <label><input class="equip-tag-empunhadura equip-tag-duas-maos" type="checkbox" {{#if equipTags.duasMaos}}checked{{/if}} /> duas mãos</label>
-    </div>
-    <div class="form-group">
+    </div> -->
+    {{/if}}
+    {{! Empunhadura 1 mão — só se a tag estiver ativa }}
+    {{#if equipTags.umaMao}}
+    <!-- <div class="form-group">
       <label>Dano 1 mão</label>
       <input type="text" name="system.empunhaduras.umaMao.dano" value="{{system.empunhaduras.umaMao.dano}}" placeholder="sw+1 cor / thr+1 imp" />
     </div>
     <div class="form-group">
       <label>Perícias 1 mão</label>
       <input type="text" name="system.empunhaduras.umaMao.pericias" value="{{system.empunhaduras.umaMao.pericias}}" placeholder="Espada Longa, Katana" />
-    </div>
-    <div class="form-group">
+    </div> -->
+    {{/if}}
+    {{! Empunhadura 2 mãos — só se a tag estiver ativa }}
+    {{#if equipTags.duasMaos}}
+    <!-- <div class="form-group">
       <label>Dano 2 mãos</label>
       <input type="text" name="system.empunhaduras.duasMaos.dano" value="{{system.empunhaduras.duasMaos.dano}}" placeholder="sw+2 cor / thr+1 imp" />
     </div>
@@ -219,22 +251,30 @@
       <label>Perícias 2 mãos</label>
       <input type="text" name="system.empunhaduras.duasMaos.pericias" value="{{system.empunhaduras.duasMaos.pericias}}" placeholder="Espada de Duas Mãos" />
     </div>
+    {{/if}}
+    {{#if system.alcance}}
     <div class="form-group">
       <label>Alcance</label>
       <input type="text" name="system.alcance" value="{{system.alcance}}" />
-    </div>
+    </div> -->
+    {{/if}}
+    {{#if system.cadencia}}
     <div class="form-group">
       <label>Cadência</label>
       <input type="text" name="system.cadencia" value="{{system.cadencia}}" />
     </div>
+    {{/if}}
     <div class="form-group">
       <label>Quantidade</label>
       <input type="number" name="system.quantidade" value="{{system.quantidade}}" min="0" />
     </div>
-    <div class="form-group">
+    {{! Equipado — só para equipamentos que podem ser vestidos/empunhados (não consumíveis/mochila) }}
+    {{#unless (or (eq system.categoria "consumivel") (eq system.categoria "mochila"))}}
+    <!-- <div class="form-group">
       <label>Equipado?</label>
       <input type="checkbox" name="system.equipped" {{#if system.equipped}}checked{{/if}} />
-    </div>
+    </div> -->
+    {{/unless}}
     <div class="form-group full">
       <label>Notas</label>
       <textarea name="system.notas">{{system.notas}}</textarea>

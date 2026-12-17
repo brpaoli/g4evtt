@@ -11,7 +11,12 @@
         "descricao": "",
         "aparencia": "",
         "pontos_totais": 150,
-        "dinheiro_inicial": 1000
+        "dinheiro_inicial": 1000,
+        "experiencia": 0,
+        "status": 0,
+        "reacao": 0,
+        "reputacao": 0,
+        "historia": ""
       },
       "atributos": {
         "ST": {
@@ -54,8 +59,10 @@
         "per": 10,
         "basicSpeed": 5.0,
         "basicMove": 5,
-        "dodge": 8,
-        "initiative": 5.0,
+          "dodge": 8,
+          "aparar": 0,
+          "bloqueio": 0,
+          "initiative": 5.0,
         "BL": 20,
         "DR": 0,
         "thrust": "1d-2",
@@ -114,8 +121,10 @@
         "per": 10,
         "basicSpeed": 5.0,
         "basicMove": 5,
-        "dodge": 8,
-        "BL": 20,
+          "dodge": 8,
+          "aparar": 0,
+          "bloqueio": 0,
+          "BL": 20,
         "DR": 0,
         "thrust": "1d-2",
         "swing": "1d"

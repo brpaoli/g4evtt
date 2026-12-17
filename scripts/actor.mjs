@@ -4,7 +4,40 @@
 
 import { GURPS4eConfig } from "./config.mjs";
 
+function normalizarTexto(valor) {
+  return String(valor ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function chaveTexto(valor) {
+  return normalizarTexto(valor)
+    .replace(/\([^)]*\)/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
 export class GURPS4eActor extends Actor {
+  static itemTemNiveis(item) {
+    const s = item?.system ?? {};
+    const descricao = String(s.descricao ?? "");
+    return (Number(s.pontos_por_nivel) || 0) > 0
+      || /por n[ií]vel|por n[ií]veis|cada n[ií]vel|n[ií]vel adquirido|n[ií]veis adquiridos/i.test(descricao);
+  }
+
+  static calcularCustoItem(item) {
+    const s = item?.system ?? {};
+    const pontos = Number(s.pontos) || 0;
+    const niveis = Math.max(0, Number(s.niveis) || 0);
+    const pontosPorNivel = Number(s.pontos_por_nivel) || 0;
+
+    if (!GURPS4eActor.itemTemNiveis(item)) return pontos;
+    if (pontosPorNivel > 0) return pontos + (pontosPorNivel * niveis);
+    if (niveis > 1) return pontos * niveis;
+    return pontos;
+  }
 
   /** @override */
   prepareDerivedData() {
@@ -129,6 +162,149 @@ export class GURPS4eActor extends Actor {
     der.DR         = DR_total;
     der.thrust     = thrust;
     der.swing      = swing;
+
+    const defesas = this._calcularDefesasAtivas();
+    der.aparar    = defesas.aparar;
+    der.bloqueio  = defesas.bloqueio;
+  }
+
+  _calcularDefesasAtivas() {
+    const pericias = this.items?.filter(i => i.type === "pericia") ?? [];
+    const equipamentos = this.items?.filter(i => i.type === "equipamento" && i.system?.equipped) ?? [];
+    const armas = equipamentos.filter(i => i.system?.tipo === "arma" && this._equipamentoPodeAparar(i));
+    const escudos = equipamentos.filter(i => this._equipamentoPodeBloquear(i));
+
+    const aparar = armas.length
+      ? this._melhorApararComArmas(armas, pericias)
+      : this._melhorApararDesarmado(pericias);
+
+    const bloqueio = escudos.length
+      ? this._melhorBloqueio(escudos, pericias)
+      : 0;
+
+    return { aparar, bloqueio };
+  }
+
+  _melhorApararComArmas(armas, pericias) {
+    let melhor = 0;
+
+    for (const arma of armas) {
+      const nomes = this._nomesPericiaEquipamento(arma);
+      const pericia = this._buscarMelhorPericia(pericias, p => {
+        const nome = chaveTexto(p.name);
+        return nomes.some(n => nome === n || n.includes(nome) || nome.includes(n));
+      });
+      if (!pericia) continue;
+
+      melhor = Math.max(melhor, this._defesaPorPericia(pericia));
+    }
+
+    return melhor;
+  }
+
+  _melhorApararDesarmado(pericias) {
+    const pericia = this._buscarMelhorPericia(pericias, p => {
+      const nome = normalizarTexto(p.name);
+      const tags = Array.isArray(p.system?.tags) ? p.system.tags.map(normalizarTexto) : [];
+      const artesMarciais = [
+        "briga",
+        "boxe",
+        "karate",
+        "judo",
+        "luta livre",
+        "luta de rua",
+        "treino sem armas",
+        "pankration",
+        "krav maga",
+        "muay thai",
+        "capoeira",
+        "savate",
+        "wing chun",
+        "silat",
+        "tai chi chuan",
+      ];
+
+      return tags.includes("unarmed")
+        || tags.includes("martialarts")
+        || artesMarciais.includes(nome);
+    });
+
+    return pericia ? this._defesaPorPericia(pericia) : 0;
+  }
+
+  _melhorBloqueio(escudos, pericias) {
+    const pericia = this._buscarMelhorPericia(pericias, p => {
+      const nome = normalizarTexto(p.name);
+      return nome.includes("escudo")
+        || nome.includes("manto")
+        || nome.includes("capa")
+        || nome.includes("cloak");
+    });
+    if (!pericia) return 0;
+
+    const bonus = Math.max(0, ...escudos.map(e => this._bonusBloqueioEquipamento(e)));
+    return this._defesaPorPericia(pericia) + bonus;
+  }
+
+  _buscarMelhorPericia(pericias, predicado) {
+    return pericias
+      .filter(predicado)
+      .sort((a, b) => (b.system?.nivel_efetivo ?? 0) - (a.system?.nivel_efetivo ?? 0))[0] ?? null;
+  }
+
+  _defesaPorPericia(pericia) {
+    const nivel = Number(pericia?.system?.nivel_efetivo) || 0;
+    if (nivel <= 0) return 0;
+    return Math.floor(nivel / 2) + 3;
+  }
+
+  _equipamentoPodeAparar(item) {
+    const s = item.system ?? {};
+    const alcance = String(s.alcance ?? "");
+    const dano = String(s.dano ?? "");
+    const alcanceCorpoACorpo = /(^|[,/ ])C($|[,/ ])|(^|[,/ ])1($|[,/ ])/i.test(alcance);
+    if (!dano || dano === "-") return false;
+    if (alcance && !alcanceCorpoACorpo) return false;
+    return alcanceCorpoACorpo || /\bsw\b/i.test(dano);
+  }
+
+  _equipamentoPodeBloquear(item) {
+    const s = item.system ?? {};
+    const nome = normalizarTexto(item.name);
+    const tipo = normalizarTexto(s.tipo);
+    const tags = Array.isArray(s.tags) ? s.tags.map(normalizarTexto) : [];
+    return tipo === "escudo"
+      || tipo === "manto"
+      || tipo === "capa"
+      || tags.includes("escudo")
+      || tags.includes("manto")
+      || tags.includes("capa")
+      || nome.includes("escudo")
+      || nome.includes("manto")
+      || nome.includes("capa");
+  }
+
+  _nomesPericiaEquipamento(item) {
+    const nomes = new Set();
+    const s = item.system ?? {};
+    if (s.pericia) nomes.add(chaveTexto(s.pericia));
+
+    for (const emp of Object.values(s.empunhaduras ?? {})) {
+      const pericias = Array.isArray(emp?.pericias)
+        ? emp.pericias
+        : String(emp?.pericias ?? "").split(",");
+      pericias.map(chaveTexto).filter(Boolean).forEach(n => nomes.add(n));
+    }
+
+    nomes.add(chaveTexto(item.name));
+    return [...nomes].filter(Boolean);
+  }
+
+  _bonusBloqueioEquipamento(item) {
+    const texto = `${item.system?.descricao ?? ""} ${item.system?.notas ?? ""}`;
+    const matches = [...texto.matchAll(/bloqueio\s*([+-]\s*\d+)/gi)];
+    if (!matches.length) return 0;
+    return Math.max(...matches.map(m => Number(String(m[1]).replace(/\s+/g, "")) || 0));
   }
 
   async aplicarRaca(item) {
@@ -198,11 +374,11 @@ export class GURPS4eActor extends Actor {
       switch (item.type) {
         case "vantagem":
           // Poderes são vantagens — já entram aqui
-          gastosVant += (s.pontos ?? 0) + (s.pontos_por_nivel ?? 0) * (s.niveis ?? 1);
+          gastosVant += GURPS4eActor.calcularCustoItem(item);
           break;
         case "desvantagem":
           // Desvantagens reduzem pontos (valores positivos no campo pontos = desconto)
-          gastosDesv += (s.pontos ?? 0) + (s.pontos_por_nivel ?? 0) * (s.niveis ?? 1);
+          gastosDesv += GURPS4eActor.calcularCustoItem(item);
           break;
         case "pericia":
           gastosPer += s.pontos_gastos ?? 0;
@@ -269,6 +445,8 @@ export class GURPS4eActor extends Actor {
     der.basicSpeed = parseFloat(((DX + HT) / 4).toFixed(2));
     der.basicMove  = Math.floor(der.basicSpeed);
     der.dodge      = Math.floor(der.basicSpeed) + 3;
+    der.aparar     = der.aparar ?? 0;
+    der.bloqueio   = der.bloqueio ?? 0;
 
     const stIdx  = Math.max(1, Math.min(ST, 20));
     der.thrust   = GURPS4eConfig.danoBasico?.[stIdx]?.thr ?? "1d-2";
@@ -294,6 +472,20 @@ export class GURPS4eActor extends Actor {
   async rolarEsquiva() {
     const { rollVs } = await import("./main.mjs");
     return rollVs(this.system.derivados?.dodge ?? 8, `${this.name} — Esquiva`);
+  }
+
+  async rolarAparar() {
+    const valor = this.system.derivados?.aparar ?? 0;
+    if (valor <= 0) return ui.notifications.warn("Nenhum valor de Aparar disponível.");
+    const { rollVs } = await import("./main.mjs");
+    return rollVs(valor, `${this.name} — Aparar`);
+  }
+
+  async rolarBloqueio() {
+    const valor = this.system.derivados?.bloqueio ?? 0;
+    if (valor <= 0) return ui.notifications.warn("Nenhum valor de Bloqueio disponível.");
+    const { rollVs } = await import("./main.mjs");
+    return rollVs(valor, `${this.name} — Bloqueio`);
   }
 
   _getAtributoValor(attr) {

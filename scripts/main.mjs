@@ -41,6 +41,32 @@ Hooks.once("init", function () {
   Handlebars.registerHelper("and", (a, b) => a && b);
   Handlebars.registerHelper("or",  (...args) => args.slice(0, -1).some(Boolean));
   Handlebars.registerHelper("not", (a) => !a);
+  // Custo em pontos de um atributo primário para exibir nos hexágonos
+  Handlebars.registerHelper("calcAtribPts", (attr, value) => {
+    const cfg = GURPS4eConfig.custosAtributos ?? {};
+    const custo = cfg[attr] ?? (["DX","IQ"].includes(attr) ? 20 : 10);
+    return (Number(value ?? 10) - 10) * custo;
+  });
+  Handlebars.registerHelper("itemHasLevels", item => {
+    const s = item?.system ?? {};
+    const descricao = String(s.descricao ?? "");
+    return (Number(s.pontos_por_nivel) || 0) > 0
+      || /por n[ií]vel|por n[ií]veis|cada n[ií]vel|n[ií]vel adquirido|n[ií]veis adquiridos/i.test(descricao);
+  });
+  Handlebars.registerHelper("itemPointCost", item => {
+    const s = item?.system ?? {};
+    const pontos = Number(s.pontos) || 0;
+    const niveis = Math.max(0, Number(s.niveis) || 0);
+    const pontosPorNivel = Number(s.pontos_por_nivel) || 0;
+    const descricao = String(s.descricao ?? "");
+    const temNiveis = pontosPorNivel > 0
+      || /por n[ií]vel|por n[ií]veis|cada n[ií]vel|n[ií]vel adquirido|n[ií]veis adquiridos/i.test(descricao);
+
+    if (!temNiveis) return pontos;
+    if (pontosPorNivel > 0) return pontos + (pontosPorNivel * niveis);
+    if (niveis > 1) return pontos * niveis;
+    return pontos;
+  });
 
   // Registrar classes de documentos
   CONFIG.Actor.documentClass = GURPS4eActor;

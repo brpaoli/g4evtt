@@ -1,85 +1,1109 @@
-/* =========================
-   GURPS 4E - Fantasy Theme
-   Foundry VTT Sheet Style
-========================= */
+/* =============================================================
+   GURPS 4E — Fantasy Sheet — Redesign v2
+   Foundry VTT System Stylesheet
+============================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=New+Rocker&family=Roboto+Condensed:ital,wght@0,300;0,400;0,700;1,400&display=swap');
+
+/* =====================
+   VARIÁVEIS
+===================== */
 :root {
-    --bg-main: #1a1713;
-      --bg-panel: #241f19;
-      --bg-panel-light: #312920;
-      --border-main: #6f5a3b;
-      --border-light: #9a8156;
-      --gold: #d8b36a;
-      --gold-dark: #a88442;
-      --text-main: #ece2cf;
-      --text-muted: #b9aa90;
-      --danger: #c64b4b;
-      --success: #5f9c68;
+  --gold:         #d8b36a;
+  --gold-dark:    #a88442;    /* cor principal dourada (Figma: #a88442) */
+  --gold-bright:  #f0d080;
+  --gold-border:  #a88442;    /* borda Figma exata */
+  --bg-panel:     rgba(27, 16, 6, 0.80); /* Figma: rgba(27,16,6,0.8) */
+  --bg-panel-mid: rgba(27, 16, 6, 0.88);
+  --bg-row:       rgba(0, 0, 0, 0.25);
+  --border-main:  #a88442;    /* Figma: #a88442 */
+  --text-main:    #ece2cf;
+  --text-muted:   #b9aa90;    /* Figma: #b9aa90 */
+  --text-dim:     #7a6a50;
+  --danger:       #db5645;    /* Figma RESTANTES: #db5645 */
+  --danger-dark:  #8a2020;
+  --success:      #5f9c68;
 }
+
+/* =====================
+   RESET BASE
+===================== */
+.gurps4e-sheet *,
+.gurps4e-sheet *::before,
+.gurps4e-sheet *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* =====================
+   FORM PRINCIPAL
+   fundo = imagem cobrindo tudo
+===================== */
 .gurps4e-sheet {
-  --bg-main: #1a1713;
-  --bg-panel: #241f19;
-  --bg-panel-light: #312920;
-  --border-main: #6f5a3b;
-  --border-light: #9a8156;
-  --gold: #d8b36a;
-  --gold-dark: #a88442;
-  --text-main: #ece2cf;
-  --text-muted: #b9aa90;
-  --danger: #c64b4b;
-  --success: #5f9c68;
-
+  font-family: 'Roboto Condensed', 'Segoe UI Condensed', sans-serif;
+  font-size: 13px;
   color: var(--text-main);
-  padding: 1rem;
-  font-family: "Signika", "Palatino Linotype", serif;
+  /* fallback: gradiente escuro quando bg-ficha.jpg não existe */
+  background-color: #1d1207; /* Figma: #1d1207 */
+  background-image: url('../assets/bg-ficha.png');
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
   min-height: 100%;
-}
-
-/* =========================
-   HEADER
-========================= */
-
-.sheet-header {
+  height: 100%;
   display: flex;
-  gap: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 2px solid var(--border-main);
-  margin-bottom: 1rem;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
 }
 
-.actor-portrait {
-  width: 140px;
-  height: 140px;
-  object-fit: cover;
-  border: 3px solid var(--gold-dark);
-  border-radius: 12px;
-  box-shadow: 0 0 12px rgba(0, 0, 0, 0.7);
-  background: #111;
+/* overlay escuro unificado — cobre header + corpo */
+.gurps4e-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 6, 2, 0.55); /* Figma: overlay mais claro que antes */
+  pointer-events: none;
+  z-index: 0;
 }
 
-.sheet-header-fields {
-  flex: 1;
+.gurps4e-sheet > * {
+  position: relative;
+  z-index: 1;
 }
 
-.actor-name {
-  width: 100%;
-  font-size: 2rem !important;
-  font-weight: bold;
-  color: var(--gold);
-  border: none !important;
+/* Foundry remove padding do window-content */
+body.game .app.window-app .window-content {
   background: transparent !important;
-  margin-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border-main) !important;
+  padding: 0 !important;
+}
+section.window-content { padding: 0 !important; }
+
+/* sheet gurps4e: janela com fundo escuro base */
+.app.sheet.actor .window-content,
+.app.sheet.gurps4e .window-content {
+  background: #1d1207 !important;
 }
 
-/* =========================
-   ROWS / FORM
-========================= */
+/* =====================
+   CABEÇALHO
+   Sem fundo próprio — a imagem de fundo
+   do form já aparece aqui
+===================== */
+.gs-header {
+  display: grid;
+  /* col-esq: nome+subtítulo | col-mid: pontos | col-dir: nav+exp */
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid rgba(168,132,66,0.4);
+  flex-shrink: 0;
+}
 
-.header-row {
+/* ---- Nome do personagem ---- */
+.gs-header-left { min-width: 0; }
+
+.gs-name {
+  font-family: 'New Rocker', serif !important;
+  font-size: 2.2rem !important;
+  color: var(--gold-dark) !important; /* Figma: #a88442, não gold-bright */
+  font-style: normal !important;      /* Figma: not-italic */
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  width: 100%;
+  line-height: 1;
+  text-shadow: 0 3.6px 3.6px rgba(0,0,0,0.25); /* Figma: 0px 3.632px 3.632px rgba(0,0,0,0.25) */
+  padding: 4px !important;
+  min-height: 42px;
+}
+
+.gs-name:focus { border-bottom: 1px solid rgba(168,132,66,0.5) !important; }
+
+.gs-subtitle {
   display: flex;
+  align-items: center;
+  gap: 5px;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  margin-top: 3px;
 }
+
+.gs-sub-input {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(168,132,66,0.4) !important;
+  color: var(--text-muted) !important;
+  font-family: 'Roboto Condensed', sans-serif !important;
+  font-size: 0.78rem !important;
+  padding: 0 2px !important;
+  transition: border-color 0.15s;
+}
+.gs-sub-input:focus {
+  outline: none !important;
+  border-bottom-color: var(--gold-border) !important;
+}
+.gs-sub-num   { width: 36px !important; text-align: center; }
+.gs-sub-sep   { color: var(--text-dim); font-size: 0.75rem; }
+.gs-sub-label { color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* ---- Bloco de pontos (centro) ---- */
+.gs-header-center { flex-shrink: 0; }
+
+/* Figma: 3 colunas de texto corrido, não grid 2×2 */
+.gs-pontos-bar {
+  display: flex;
+  gap: 20px;
+  font-size: 0.75rem;
+  line-height: 1.65;
+}
+
+/* cada coluna de pontos */
+.gs-pontos-col {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.gs-pts-item        { color: var(--text-muted); white-space: nowrap; }
+.gs-pts-item strong { color: var(--text-muted); font-weight: 700; }
+.gs-pts-sep         { display: none; }
+
+/* linha Total/Restantes abaixo das 3 colunas */
+.gs-pontos-total-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(168,132,66,0.3);
+  font-size: 0.75rem;
+}
+
+.gs-pts-total-label {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.7rem;
+}
+
+.gs-pts-total-input {
+  width: 50px;
+  background: rgba(0,0,0,0.4) !important;
+  border: 1px solid var(--border-main) !important;
+  color: var(--gold-dark) !important;
+  border-radius: 3px;
+  padding: 1px 4px !important;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.8rem !important;
+}
+
+.gs-pts-restantes        { color: var(--text-muted); }
+.gs-pts-restantes strong { color: var(--text-muted); font-weight: 700; }
+/* RESTANTES negativo ou overbudget: vermelho Figma #db5645 */
+.gs-pts-restantes.negativo strong,
+.gs-pontos-bar.overbudget ~ .gs-pontos-total-row .gs-pts-restantes strong { color: var(--danger) !important; }
+.negativo    { color: var(--danger) !important; }
+
+/* ---- Lado direito do header: nav + experiência ---- */
+.gs-header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Botões de página */
+.gs-page-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.gs-page-btn {
+  font-family: 'Roboto Condensed', sans-serif !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  background: rgba(10, 7, 3, 0.6) !important;
+  border: 1px solid rgba(168,132,66,0.6) !important;
+  color: var(--text-muted) !important;
+  border-radius: 4px !important;
+  padding: 5px 12px !important;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+
+.gs-page-btn:hover {
+  border-color: var(--gold-dark) !important;
+  color: var(--gold-dark) !important;
+  background: rgba(30,20,8,0.8) !important;
+}
+
+.gs-page-btn.active {
+  background: rgba(30,20,6,0.85) !important;
+  border-color: var(--gold-dark) !important;
+  color: var(--text-muted) !important;
+  box-shadow: inset 0 0 10px rgba(168,132,66,0.15), 0 0 8px rgba(168,132,66,0.2);
+}
+
+/* Caixa EXPERIÊNCIA */
+.gs-experiencia-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--gold-dark); /* Figma: #a88442 */
+  border-radius: 8px;                 /* Figma: 8px */
+  background: rgba(27, 16, 6, 0.80);  /* Figma: rgba(27,16,6,0.8) */
+  padding: 4px 10px;
+  min-width: 70px;
+  box-shadow: inset 0 0 12px rgba(0,0,0,0.6);
+}
+
+.gs-exp-label {
+  font-family: 'Roboto Condensed', sans-serif; /* Figma: Roboto Condensed Bold 14px */
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.gs-exp-input {
+  background: transparent !important;
+  border: none !important;
+  color: var(--gold-dark) !important; /* Figma: #a88442 */
+  font-family: 'New Rocker', serif !important;
+  font-size: 2.4rem !important;       /* Figma: 42px */
+  width: 60px;
+  text-align: center;
+  padding: 0 !important;
+  line-height: 1;
+}
+.gs-exp-input:focus { outline: none !important; }
+
+/* =====================
+   PÁGINAS
+===================== */
+.gs-page         { display: none; flex: 1; overflow: hidden; }
+.gs-page.active  { display: flex; flex: 1; }
+
+/* =====================
+   LAYOUT 3 COLUNAS
+===================== */
+.gs-layout-3col {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  height: 100%;
+}
+
+/* divisor vertical entre colunas */
+.gs-col-left,
+.gs-col-mid,
+.gs-col-mid-wide,
+.gs-col-right,
+.gs-col-right-narrow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  overflow-y: auto;
+}
+
+.gs-col-left {
+  width: 270px;
+  min-width: 270px;
+  border-right: 1px solid rgba(168,132,66,0.35);
+}
+
+.gs-col-mid,
+.gs-col-mid-wide {
+  flex: 1;
+  border-right: 1px solid rgba(168,132,66,0.35);
+}
+
+.gs-col-right {
+  width: 368px;
+  min-width: 268px;
+}
+
+.gs-col-right-narrow {
+  width: 228px;
+  min-width: 228px;
+}
+
+/* scrollbar fina dourada */
+.gs-col-left::-webkit-scrollbar,
+.gs-col-mid::-webkit-scrollbar,
+.gs-col-mid-wide::-webkit-scrollbar,
+.gs-col-right::-webkit-scrollbar,
+.gs-col-right-narrow::-webkit-scrollbar { width: 4px; }
+
+.gs-col-left::-webkit-scrollbar-track,
+.gs-col-mid::-webkit-scrollbar-track,
+.gs-col-mid-wide::-webkit-scrollbar-track,
+.gs-col-right::-webkit-scrollbar-track,
+.gs-col-right-narrow::-webkit-scrollbar-track { background: transparent; }
+
+.gs-col-left::-webkit-scrollbar-thumb,
+.gs-col-mid::-webkit-scrollbar-thumb,
+.gs-col-mid-wide::-webkit-scrollbar-thumb,
+.gs-col-right::-webkit-scrollbar-thumb,
+.gs-col-right-narrow::-webkit-scrollbar-thumb {
+  background: var(--gold-dark);
+  border-radius: 999px;
+}
+
+/* =====================
+   RETRATO
+===================== */
+.gs-portrait {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border: 2px solid var(--gold-dark); /* Figma: #a88442 */
+  border-radius: 8px;                  /* Figma: rounded-[8px] */
+  box-shadow: 0 0 24px rgba(0,0,0,0.85);
+  cursor: pointer;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* =====================
+   HEXÁGONOS GRANDES
+   Técnica: SVG inline via <img> de fundo (Figma)
+   Textos em camadas absolutas sobre o SVG
+===================== */
+
+.gs-hex-grid-primarios {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+/*
+  Wrapper: posição relativa para sobrepor textos.
+  O SVG (169×192px no Figma) define o shape e a borda dourada.
+  Usamos padding-bottom para manter a proporção (192/169 ≈ 113.6%).
+*/
+.gs-hex-wrapper-lg {
+  position: relative;
+  width: 100%;
+  padding-bottom: 113.6%; /* aspect ratio do SVG do Figma */
+  cursor: default;
+}
+
+/* SVG de fundo do hexágono grande */
+.gs-hex-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  /* ligeira expansão para o drop-shadow do SVG não ser cortado */
+  overflow: visible;
+}
+
+.gs-hex-inner-lg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 11%; /* Figma: label a ~11% do topo */
+}
+
+.gs-hex-label {
+  font-family: 'Roboto Condensed', sans-serif; /* Figma: Roboto Condensed Bold */
+  font-weight: 700;
+  font-size: 1.05rem;  /* Figma: 28.9px ≈ escala proporcional */
+  color: var(--text-muted); /* Figma: #b9aa90 */
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.gs-hex-val-input {
+  font-family: 'New Rocker', serif !important;
+  font-size: 2.6rem !important; /* Figma: 76px; escala para ~250px wide */
+  color: var(--gold-dark) !important; /* Figma: #a88442 */
+  font-style: normal !important;
+  background: transparent !important;
+  border: none !important;
+  text-align: center;
+  width: 90%;
+  padding: 0 !important;
+  line-height: 1.05;
+  min-height: 48px;
+  margin-top: 2%;
+  text-shadow: 0 7px 7px rgba(0,0,0,0.25); /* Figma shadow */
+}
+.gs-hex-val-input:focus { outline: none !important; }
+
+.gs-hex-pts {
+  font-family: 'Roboto Condensed', sans-serif; /* Figma: Roboto Condensed Regular */
+  font-size: 0.82rem; /* Figma: 25.3px proporcional */
+  color: var(--text-muted); /* Figma: #b9aa90 */
+  font-weight: 400;
+  margin-top: 0;
+  margin-bottom: 14%;
+  line-height: 1;
+}
+
+.gs-hex-roll {
+    background: transparent !important;
+  border: none !important;
+  font-size: 0.7rem;
+  cursor: pointer;
+  
+  transition: opacity 0.15s;
+  padding: 0 !important;
+  color: var(--gold-dark) !important;
+  line-height: 1;
+}
+
+.gs-hex-roll:focus {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.gs-hex-wrapper-lg:hover .gs-hex-roll { opacity: 1; }
+
+/* =====================
+   HEXÁGONOS PEQUENOS
+   (Derivados) — SVG 89×89px do Figma
+===================== */
+
+.gs-hex-grid-derivados {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.gs-hex-wrapper-sm {
+  position: relative;
+  width: 100%;
+  padding-bottom: 105%; /* SVG pequeno: 94.4/84.7 ≈ 111%, ajustado para encaixar na col */
+  cursor: default;
+}
+
+.gs-hex-bg-img-sm {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.gs-hex-inner-sm {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  }
+
+.gs-hex-sm-label {
+  font-family: 'Roboto Condensed', sans-serif; /* Figma: Roboto Condensed Bold */
+  font-weight: 700;
+  font-size: 0.7rem;
+  color: var(--text-muted); /* Figma: #b9aa90 */
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  text-align: center;
+  line-height: 1.1;
+  padding: 0 1px;
+}
+
+.gs-hex-sm-val {
+  font-family: 'New Rocker', serif;
+  font-size: 1.44rem; /* Figma: 37.6px proporcional */
+  color: var(--gold-dark); /* Figma: #a88442 */
+  font-style: normal;
+  line-height: 1;
+  margin-top: 4px;
+  text-shadow: 0 3.6px 3.6px rgba(0,0,0,0.25); /* Figma shadow */
+}
+
+.gs-hex-val-input-sm {
+  font-family: 'New Rocker', serif !important;
+  font-size: 1.2rem !important;
+  color: var(--gold-dark) !important; /* Figma: #a88442 */
+  font-style: normal !important;
+  background: transparent !important;
+  border: none !important;
+  text-align: center;
+  width: 90%;
+  padding: 0 !important;
+  line-height: 1;
+  margin-top: 2%;
+}
+.gs-hex-val-input-sm:focus { outline: none !important; }
+
+/* HP/FP resource dentro do hexágono */
+.gs-hex-resource {
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  margin-top: 2%;
+}
+
+.gs-hex-resource-cur {
+  font-family: 'New Rocker', serif !important;
+  font-size: 1.3rem !important;
+  color: var(--gold-dark) !important; /* Figma: #a88442 */
+  font-style: normal !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(168,132,66,0.35) !important;
+  text-align: center;
+  width: 26px;
+  padding: 0 !important;
+  line-height: 1;
+}
+.gs-hex-resource-cur:focus { outline: none !important; border-bottom-color: var(--gold-border) !important; }
+.gs-hex-resource-sep { color: var(--text-dim); font-size: 0.6rem; }
+.gs-hex-resource-max { font-size: 0.6rem; color: var(--text-muted); }
+
+.gs-hex-roll-sm {
+  
+  background: transparent !important;
+  border: none !important;
+  font-size: 1.3rem;
+  cursor: pointer;
+  
+  line-height: 1rem;
+  padding: 0 !important;
+  color: var(--gold-dark) !important;
+}
+.gs-hex-wrapper-sm:hover .gs-hex-roll-sm { opacity: 1; }
+.gs-hex-roll-sm:focus {
+  outline: none !important;
+}
+
+/* =====================
+   PAINÉIS
+===================== */
+.gs-panel {
+  background: var(--bg-panel); /* rgba(27,16,6,0.8) — correto do Figma */
+  border: 1px solid var(--gold-dark); /* Figma: #a88442 */
+  border-radius: 8px;               /* Figma: 8px */
+  padding: 16px;
+  backdrop-filter: blur(2px);
+}
+
+.gs-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+/* Figma: Roboto Condensed Bold 20px #b9aa90 — NÃO New Rocker */
+.gs-panel-title {
+  font-family: 'Roboto Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;   /* Figma: 20px — escala para o tamanho da janela */
+  color: var(--text-muted); /* Figma: #b9aa90 */
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  flex: 0;
+  margin: 0 0 16px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(168,132,66,0.25);
+}
+
+.gs-panel-header .gs-panel-title {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.gs-panel-actions {
+  display: flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+/* =====================
+   BOTÕES ICON
+===================== */
+.gs-btn-icon {
+  background: rgba(20,14,6,0.7) !important;
+  border: 1px solid rgba(168,132,66,0.5) !important;
+  color: var(--text-muted) !important;
+  border-radius: 3px !important;
+  padding: 2px 6px !important;
+  font-size: 0.72rem !important;
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1.4;
+}
+.gs-btn-icon:hover {
+  background: var(--gold-dark) !important;
+  border-color: var(--gold-dark) !important;
+  color: white !important;
+}
+
+/* =====================
+   TABELAS
+===================== */
+.gs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.gs-table thead tr {
+  background: rgba(27,16,6,0.9); /* Figma: fundo escuro no head */
+  border-bottom: 2px solid var(--gold-dark); /* Figma: border-b-2 #a88442 */
+}
+
+.gs-table thead th {
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted); /* Figma: #b9aa90 */
+  letter-spacing: 0.8px;
+  padding: 5px 6px;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.gs-table tbody tr {
+  border-bottom: 1px solid rgba(168,132,66,0.15);
+  transition: background 0.12s;
+}
+.gs-table tbody tr:hover { background: rgba(168,132,66,0.07); }
+
+.gs-table td {
+  padding: 4px 6px;
+  vertical-align: middle;
+  font-family: 'Roboto Condensed', sans-serif;
+  font-weight: 500; /* Figma: Roboto Condensed Medium */
+  font-size: 0.78rem;
+  color: var(--text-muted); /* Figma: #b9aa90 */
+}
+
+.gs-th-name  { text-align: left; }
+.gs-th-pts   { text-align: center !important; width: 48px; }
+.gs-th-nh    { text-align: center !important; width: 36px; }
+.gs-th-act   { width: 72px; }
+
+.gs-td-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+
+.gs-td-pts    { text-align: center; color: var(--gold); font-weight: 700; }
+.gs-td-nh     { text-align: center; font-weight: 700; color: var(--text-main); }
+.gs-td-center { text-align: center; }
+
+.gs-td-act {
+  display: flex;
+  gap: 2px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.gs-pts-input {
+  width: 44px !important;
+  text-align: center !important;
+  background: rgba(0,0,0,0.35) !important;
+  border: 1px solid rgba(168,132,66,0.5) !important;
+  color: var(--gold-dark) !important;
+  border-radius: 3px;
+  padding: 1px 2px !important;
+  font-size: 0.75rem !important;
+}
+.gs-pts-input:focus { outline: none !important; border-color: var(--gold-dark) !important; }
+
+
+
+.gs-spec     { color: var(--text-dim); font-size: 0.72rem; font-style: italic; }
+.gs-pts-gold { color: var(--gold); font-weight: 700; }
+.gs-pts-neg  { color: var(--danger); font-weight: 700; }
+.negativo    { color: var(--danger) !important; }
+
+.gs-pts-badge {
+  background: rgba(168,132,66,0.25);
+  border: 1px solid var(--gold-dark);
+  color: var(--gold-dark);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 0.68rem;
+  font-family: 'Roboto Condensed', sans-serif;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.gs-pts-badge-neg {
+  background: rgba(219,86,69,0.25);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.gs-empty {
+  color: var(--text-dim);
+  font-style: italic;
+  padding: 5px;
+  font-size: 0.75rem;
+  text-align: center;
+  display: table-cell;
+}
+
+.gs-equipped { border-left: 2px solid var(--success); }
+
+/* =====================
+   COLÉGIO MAGIA
+===================== */
+.gs-colegio { margin-bottom: 4px; }
+
+.gs-colegio-titulo {
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 2px 6px;
+  background: rgba(0,0,0,0.3);
+  border-left: 2px solid var(--gold-dark);
+  margin: 2px 0;
+}
+
+/* =====================
+   VANTAGENS / DESV
+   usam <li> com display:table-row
+===================== */
+.gs-table tbody { display: table-row-group; }
+
+.gs-tr-li {
+  display: table-row !important;
+}
+.gs-tr-li td {
+  display: table-cell;
+  padding: 3px 5px;
+  vertical-align: middle;
+  border-bottom: 1px solid rgba(168,132,66,0.15);
+}
+.gs-tr-li:hover td { background: rgba(168,132,66,0.07); }
+
+.gs-nivel-input {
+  width: 34px !important;
+  text-align: center !important;
+  background: rgba(0,0,0,0.3) !important;
+  border: 1px solid rgba(168,132,66,0.4) !important;
+  color: var(--text-main) !important;
+  border-radius: 2px;
+  padding: 1px 2px !important;
+  font-size: 0.7rem !important;
+}
+
+/* =====================
+   ATAQUE BASE / PESO
+===================== */
+.gs-ataque-base  { flex-shrink: 0; }
+.gs-peso-panel   { flex-shrink: 0; }
+
+.gs-ataque-row,
+.gs-peso-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3px 2px;
+  border-bottom: 1px solid rgba(168,132,66,0.15);
+  font-size: 0.75rem;
+}
+
+.gs-ataque-label, .gs-peso-label { color: var(--text-muted); }
+.gs-ataque-val { font-family: 'New Rocker', serif; font-style: normal; font-size: 0.95rem; color: var(--gold-dark); }
+.gs-peso-val   { font-weight: 700; color: var(--gold-dark); font-size: 0.82rem; }
+
+/* =====================
+   RAÇA
+===================== */
+.gs-raca-list  { list-style: none; padding: 0; margin: 0; }
+
+.gs-raca-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 2px;
+  border-bottom: 1px solid rgba(168,132,66,0.15);
+  font-size: 0.78rem;
+}
+
+.gs-raca-name { flex: 1; font-weight: 700; }
+
+/* =====================
+   PÁGINA 2 — HISTÓRIA / ANOTAÇÕES
+===================== */
+.gs-historia-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.gs-historia-text,
+.gs-anotacoes-text {
+  flex: 1;
+  resize: none;
+  background: rgba(0,0,0,0.3) !important;
+  border: 1px solid rgba(168,132,66,0.4) !important;
+  color: var(--text-main) !important;
+  border-radius: 3px;
+  padding: 6px !important;
+  font-family: 'Roboto Condensed', sans-serif !important;
+  font-size: 0.78rem !important;
+  line-height: 1.5;
+  width: 100%;
+  min-height: 120px;
+}
+.gs-historia-text:focus,
+.gs-anotacoes-text:focus { outline: none !important; border-color: var(--gold-dark) !important; }
+
+/* =====================
+   EQUIPAMENTOS
+===================== */
+.gs-equip-table th,
+.gs-equip-table td { font-size: 0.74rem; }
+
+.gs-qtd-input {
+  width: 40px !important;
+  text-align: center !important;
+  background: rgba(0,0,0,0.3) !important;
+  border: 1px solid rgba(168,132,66,0.4) !important;
+  color: var(--text-main) !important;
+  border-radius: 2px;
+  padding: 1px 2px !important;
+  font-size: 0.72rem !important;
+}
+
+.gs-checkbox { width: 14px; height: 14px; accent-color: var(--gold-border); cursor: pointer; }
+.gs-item-tags { font-size: 0.62rem; color: var(--text-dim); font-style: italic; }
+
+/* =====================
+   RECURSOS
+===================== */
+.gs-recursos-panel { flex-shrink: 0; }
+
+.gs-recurso-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 2px;
+  border-bottom: 1px solid rgba(168,132,66,0.2);
+  font-size: 0.78rem;
+}
+
+.gs-recurso-label {
+  color: var(--text-muted);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+
+.gs-recurso-val strong { color: var(--gold); font-size: 0.9rem; }
+
+.gs-recurso-input {
+  width: 75px !important;
+  text-align: right !important;
+  background: rgba(0,0,0,0.35) !important;
+  border: 1px solid rgba(168,132,66,0.5) !important;
+  color: var(--gold-dark) !important;
+  border-radius: 3px;
+  padding: 2px 5px !important;
+  font-size: 0.82rem !important;
+  font-weight: 700;
+}
+.gs-recurso-input:focus { outline: none !important; border-color: var(--gold-dark) !important; }
+
+.gs-btn-loja {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  background: rgba(30,20,6,0.85) !important;
+  border: 1px solid var(--gold-dark) !important;
+  color: var(--gold-dark) !important;
+  font-family: 'Roboto Condensed', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 0.82rem !important;
+  letter-spacing: 1px;
+  border-radius: 8px !important;
+  padding: 6px !important;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  text-transform: uppercase;
+}
+.gs-btn-loja:hover {
+  background: rgba(60,38,8,0.9) !important;
+  box-shadow: 0 0 10px rgba(168,132,66,0.25);
+}
+
+.gs-anotacoes-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* =====================
+   INPUTS GLOBAL (fallback)
+===================== */
+.gurps4e-sheet input,
+.gurps4e-sheet select,
+.gurps4e-sheet textarea {
+  background: rgba(27,16,6,0.7);
+  border: 1px solid var(--border-main);
+  color: var(--text-main);
+  border-radius: 3px;
+  padding: 2px 5px;
+  transition: border-color 0.15s;
+  font-family: 'Roboto Condensed', sans-serif;
+}
+.gurps4e-sheet input:focus,
+.gurps4e-sheet select:focus,
+.gurps4e-sheet textarea:focus {
+  outline: none;
+  border-color: var(--gold-dark);
+}
+.gurps4e-sheet select option { background: #1d1207; }
+
+/* =====================
+   IMAGENS DE ITEM
+===================== */
+.item-img-tiny {
+  width: 20px;
+  height: 20px;
+  border-radius: 2px;
+  object-fit: cover;
+  border: 1px solid rgba(168,132,66,0.4);
+  flex-shrink: 0;
+}
+
+.item-img-small {
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid rgba(168,132,66,0.4);
+}
+
+.item-name-container {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* =====================
+   CHAT / ROLL CARDS
+===================== */
+.chat-message {
+  background: linear-gradient(rgba(22,18,14,0.96), rgba(22,18,14,0.96));
+  border: 2px solid var(--gold-dark);
+  border-radius: 10px;
+  color: #ece2cf;
+  box-shadow: 0 0 10px rgba(0,0,0,0.5), inset 0 0 16px rgba(0,0,0,0.3);
+  overflow: hidden;
+  font-family: 'Roboto Condensed', sans-serif;
+}
+.chat-message .message-header {
+  background: linear-gradient(to right, #3d2f1e, #5a4529);
+  border-bottom: 1px solid #8e7145;
+  padding: 0.5rem 0.75rem;
+}
+.chat-message .message-sender { color: #e2c17c; font-size: 1rem; font-weight: bold; }
+.chat-message .message-metadata { color: #b7a07c; }
+.chat-message .flavor-text { color: #d9b97b; font-style: italic; text-align: center; margin: 0.5rem 0; font-size: 0.95rem; }
+.chat-message .dice-roll { margin-top: 0.5rem; border: 1px solid #5b4729; border-radius: 8px; overflow: hidden; background: rgba(0,0,0,0.15); }
+.chat-message .dice-formula { background: rgba(0,0,0,0.35); color: #d8b36a; border-bottom: 1px solid #5b4729; font-size: 1rem; padding: 0.4rem 0.75rem; text-align: center; font-weight: bold; }
+.chat-message .dice-tooltip { background: rgba(0,0,0,0.2); border-top: 1px solid rgba(255,255,255,0.05); }
+.chat-message .dice-tooltip .part-header { color: #d8b36a; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.chat-message .dice-tooltip .dice { padding: 0.5rem; }
+.chat-message .dice-roll .dice-total {
+  background: linear-gradient(to bottom, #3a2c1c, #241b11);
+  color: #f5deb3;
+  border-top: 1px solid #7b623e;
+  font-size: 2rem;
+  font-weight: bold;
+  padding: 0.75rem;
+  text-align: center;
+  text-shadow: 0 0 6px rgba(216,179,106,0.5), 0 0 12px rgba(0,0,0,0.7);
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+}
+
+.gurps4e-roll-card { font-family: 'Roboto Condensed', sans-serif; }
+.roll-header { padding: 7px 12px; border-radius: 5px 5px 0 0; }
+.roll-label  { color: #fff; font-weight: bold; font-size: 0.9rem; }
+.roll-body   { background: rgba(0,0,0,0.5); border-radius: 0 0 5px 5px; }
+.roll-dice   { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px; }
+.die-face    { background: #2a2010; border: 1px solid var(--gold-dark); color: var(--gold-dark); border-radius: 3px; padding: 2px 5px; font-weight: bold; font-size: 0.85rem; }
+
+/* =====================
+   POPUPS / DIALOGS
+===================== */
+.gurps4e-item-popup {
+  font-family: 'Roboto Condensed', sans-serif;
+  color: var(--text-main);
+}
+.popup-header {
+  display: flex; gap: 10px; align-items: center;
+  padding-bottom: 7px; border-bottom: 1px solid rgba(168,132,66,0.4); margin-bottom: 7px;
+}
+.popup-img  { width: 44px; height: 44px; border-radius: 4px; border: 1px solid rgba(168,132,66,0.5); object-fit: cover; }
+.popup-name { font-family: 'New Rocker', serif; font-style: normal; font-size: 1rem; color: var(--gold-dark); }
+.popup-type { font-size: 0.75rem; color: var(--text-muted); }
+.popup-detalhes { display: flex; flex-direction: column; gap: 3px; }
+.popup-row  { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid rgba(168,132,66,0.15); font-size: 0.82rem; }
+.popup-label { color: var(--text-muted); }
+.popup-val   { color: var(--gold-dark); font-weight: 700; }
+.popup-descricao { margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(168,132,66,0.3); font-size: 0.8rem; color: var(--text-muted); font-style: italic; }
+
+.item-popup-dialog .window-content {
+  background: #130e08 !important;
+  color: var(--text-main);
+}
+
+/* =====================
+   RETROCOMPAT
+===================== */
+.item { cursor: default; }
+
+.attr-input {
+  background: rgba(20,14,6,0.7);
+  border: 1px solid var(--border-main);
+  color: var(--text-main);
+  border-radius: 3px;
+  padding: 2px 5px;
+}
+input::placeholder {
+  color: #8e7145ab;
+}
+
+
+/* ======================
+   FICHAS DE ITEM
+====================== */
+
 
 .form-group {
   display: flex;
@@ -114,8 +1138,9 @@ body.game .app.window-app .window-content {
   border: 1px solid var(--border-main);
   color: var(--text-main);
   border-radius: 6px;
-  padding: 0.35rem 0.5rem;
+  padding: 1rem;
   transition: 0.2s;
+  background: var(--bg-panel);
 }
 
 .gurps4e-sheet input:focus,
@@ -387,6 +1412,7 @@ select option {
   padding: 0.5rem;
   margin-bottom: 0;
   transition: 0.2s;
+  justify-content: space-between;
 }
 
 .item:hover {
@@ -543,9 +1569,6 @@ tbody tr.item.item-skill {
   border-radius: 999px;
 }
 
-section.window-content {
-  padding: 0;
-}
 /* =========================
    MOBILE
 ========================= */
@@ -926,38 +1949,37 @@ section.window-content {
    Fantasy Theme for Foundry VTT
 ========================================== */
 
+header.window-header.flexrow.draggable.resizable {
+    display: flex;
+    align-content: center;
+    justify-content: space-around;
+    align-items: center;
+    flex-direction: row;
+    width: 100%;
+}
+
+
+
 .gurps4e-item-sheet {
   --bg-main: #1a1713;
   --bg-panel: #241f19;
   --bg-panel-light: #312920;
-
   --border-main: #6f5a3b;
   --border-light: #9b7c4d;
-
   --gold: #d8b36a;
   --gold-dark: #9e7a3f;
-
   --text-main: #ece2cf;
   --text-muted: #b9aa90;
 
   --danger: #c65a5a;
   --success: #73b37a;
-
   color: var(--text-main);
-
-  background:
-    linear-gradient(rgba(18, 15, 11, 0.96),
-      rgba(18, 15, 11, 0.96));
-  min-height: 100%;
+    min-height: 100%;
+  height: 100%;
   padding: 1rem;
   font-family: "Signika", "Palatino Linotype", serif;
 }
 
-body.game .app {
-    background:
-        linear-gradient(rgba(18, 15, 11, 0.96),
-          rgba(18, 15, 11, 0.96));
-}
 
 
 /* ==========================================
@@ -965,9 +1987,7 @@ body.game .app {
 ========================================== */
 
 .window-content:has(.gurps4e-item-sheet) {
-  background:
-    linear-gradient(rgba(18, 15, 11, 0.96),
-      rgba(18, 15, 11, 0.96));
+
 
 }
 
@@ -978,10 +1998,7 @@ body.game .app {
 .gurps4e-item-sheet .item-header {
   display: flex;
   gap: 1rem;
-
   padding-bottom: 1rem;
-  margin-bottom: 1rem;
-
   border-bottom: 2px solid var(--border-main);
 }
 
@@ -1033,7 +2050,7 @@ body.game .app {
 ========================================== */
 
 .gurps4e-item-sheet .item-name-input {
-  font-size: 2rem !important;
+  font-size: 1.2rem !important;
   font-weight: bold;
 
   color: var(--gold) !important;
@@ -1056,26 +2073,18 @@ body.game .app {
 
 .gurps4e-item-sheet .item-type-label {
   margin-top: 0.5rem;
-
   width: fit-content;
-
-  padding: 0.2rem 0.7rem;
-
-  border-radius: 999px;
-
+  padding: 0.5rem;
+  border-radius: .5rem;
   background: linear-gradient(to bottom,
       #5b4729,
       #3b2e1b);
-
   border: 1px solid var(--border-light);
-
   color: #f1d39b;
-
   text-transform: uppercase;
   font-size: 0.75rem;
   letter-spacing: 1px;
   font-weight: bold;
-
   box-shadow:
     inset 0 0 6px rgba(255, 255, 255, 0.04),
     0 0 6px rgba(0, 0, 0, 0.3);
@@ -1087,8 +2096,7 @@ body.game .app {
 }
 
 .gurps4e-item-sheet input.item-name-input {
-  padding-bottom: 1.5rem;
-  padding-top: 1rem;
+  padding: 1rem
 }
 
 /* ==========================================
@@ -1098,7 +2106,7 @@ body.game .app {
 .gurps4e-item-sheet .item-body {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-
+  margin-top: 1rem;
   gap: 1rem;
 }
 
@@ -1108,27 +2116,29 @@ body.game .app {
 
 .gurps4e-item-sheet .form-group {
   display: flex;
-  flex-direction: column;
-
+  flex-direction: row;
   background: rgba(255, 255, 255, 0.02);
-
   border: 1px solid rgba(255, 255, 255, 0.04);
-
   border-radius: 10px;
-
-  padding: 0.75rem;
-
+  padding: 0.5rem;
   transition: 0.2s ease;
+  margin: 0;
 }
+
+
 
 .gurps4e-item-sheet .form-group:hover {
   border-color: rgba(216, 179, 106, 0.2);
-
   background: rgba(255, 255, 255, 0.03);
 }
 
 .gurps4e-item-sheet .form-group.full {
   grid-column: 1 / -1;
+}
+
+.gurps4e-item-sheet input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
 }
 
 /* ==========================================
@@ -1137,12 +2147,12 @@ body.game .app {
 
 .gurps4e-item-sheet .form-group label {
   color: var(--gold);
-
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 1px;
-
   margin-bottom: 0.35rem;
+  display: flex;
+  align-items: center;
 }
 
 /* ==========================================
@@ -1163,6 +2173,13 @@ body.game .app {
   padding: 0.45rem 0.6rem;
 
   transition: 0.2s ease;
+  min-height: 32px;
+  width: 100%;
+}
+
+input.equip-tag-empunhadura.equip-tag-uma-mao, input.equip-tag-empunhadura.equip-tag-duas-maos {
+    width: 16px;
+    height: auto;
 }
 
 /* ==========================================
@@ -1205,10 +2222,7 @@ body.game .app {
 ========================================== */
 
 .gurps4e-item-sheet textarea {
-  min-height: 180px;
-
   resize: vertical;
-
   line-height: 1.5;
 }
 
@@ -1264,6 +2278,8 @@ body.game .app {
 
 .item-description {
   margin-top: 1rem;
+  text-indent: 0;
+  white-space: normal;
 }
 
 /* desvantagem */
@@ -1278,7 +2294,7 @@ body.game .app {
   color: #b8b6ff;
 }
 
-/* perícia */
+/* perÃ­cia */
 .gurps4e-item-sheet[data-item-type="pericia"] .item-type-label {
   border-color: #4f8bbd;
   color: #9ed0ff;
@@ -1414,7 +2430,7 @@ input.popup-mod-input {
   padding-bottom: .5rem;
 }
 
-/* ===== POPUP ROLAGEM PERÍCIA ===== */
+/* ===== POPUP ROLAGEM PERÃCIA ===== */
 .mod-btn {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -1507,10 +2523,20 @@ button.dialog-button.cancelar:hover {
 
   .gurps4e-item-sheet .item-body {
     grid-template-columns: 1fr;
+    margin-top: 1rem;
   }
 
 }
 /* ===== FICHA DE MONSTRO ===== */
+body.game .app.monster {
+  min-height: 650px;
+}
+
+
+.gurps4e-monster-sheet {
+  padding: 16px;
+}
+
 .gurps4e-monster-sheet .monster-header {
   display: flex;
   align-items: flex-start;
@@ -1547,16 +2573,34 @@ button.dialog-button.cancelar:hover {
   gap: 12px;
   padding: 8px;
 }
-.monster-stat-col {}
-.stat-col-title {
-  font-size: 0.85em;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--gurps-red, #c94040);
-  border-bottom: 1px solid var(--gurps-red, #8b1414);
-  margin-bottom: 6px;
-  padding-bottom: 2px;
+.monster-stat-col {
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background:var(--bg-panel);
+  border: 1px solid var(--border-main);
 }
+  
+
+.monster-stat-col .stat-col-title {
+    font-family: 'Roboto Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    flex: 0;
+    margin: 0 0 16px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(168, 132, 66, 0.25);
+}
+
+.m-attr-row.monster-rotulo {
+    display: flex;
+    flex-direction: column;
+    align-content: flex-start;
+    align-items: flex-start;
+}
+
+
 .monster-attr-block { display: flex; flex-direction: column; gap: 4px; }
 .m-attr-row {
   display: flex;
@@ -1565,10 +2609,12 @@ button.dialog-button.cancelar:hover {
   padding: 2px 0;
 }
 .m-attr-label {
-  min-width: 70px;
-  font-size: 0.82em;
-  font-weight: 600;
+  min-width: 32px;
+  font-weight: 400;
   color: var(--gurps-muted, #aaa);
+  font-family: 'New Rocker', serif !important;
+  font-size: 1.2rem;
+  color: var(--text-main);
 }
 .m-attr-input {
   width: 55px;
@@ -1588,12 +2634,12 @@ button.dialog-button.cancelar:hover {
   border-bottom: 1px solid rgba(255,255,255,0.04);
   font-size: 0.85em;
 }
-.m-d-label { color: var(--gurps-muted, #aaa); }
-.m-d-value { color: var(--color-text-light-primary, #eee); display: flex; align-items: center; gap: 4px; }
+.m-d-label { color: var(--gurps-muted, #aaa); font-size: .8rem;}
+.m-d-value { color: var(--color-text-light-primary, #eee); display: flex; align-items: center; gap: .5rem; font-weight: bold; font-size: .8rem; }
 .resource-row { gap: 4px; }
 .resource-sep { font-size: 0.85em; color: var(--gurps-muted, #888); }
 
-.monster-ataque-table { width: 100%; border-collapse: collapse; font-size: 0.88em; }
+.monster-ataque-table { width: 100%; border-collapse: collapse; font-size: 0.88em; margin-top: 1rem; background: var(--bg-panel); padding: 1rem; border-radius: .5rem; border: 1px solid var(--border-main);}
 .monster-ataque-table th {
   background: rgba(80,20,20,0.4);
   color: var(--gurps-red, #c94040);
@@ -1611,7 +2657,7 @@ button.dialog-button.cancelar:hover {
   color: var(--color-text-light-primary, #eee);
   padding: 2px 4px;
   border-radius: 3px;
-  font-size: 0.9em;
+  font-size: 1.2em;
 }
 .monster-ataque-table input:focus { border-color: var(--gurps-red, #8b1414); outline: none; }
 .btn-criar-ataque {
@@ -1621,7 +2667,8 @@ button.dialog-button.cancelar:hover {
   border-radius: 3px;
   padding: 3px 10px;
   cursor: pointer;
-  font-size: 0.85em;
+  font-size: 1em;
+  margin-top: .5rem;
 }
 .btn-criar-ataque:hover { background: rgba(140,30,30,0.5); }
 
@@ -1638,7 +2685,7 @@ button.dialog-button.cancelar:hover {
   align-items: center;
   padding: 2px 10px;
   border-radius: 12px;
-  font-size: 0.78em;
+  font-size: 0.9em;
   font-weight: 600;
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -1649,27 +2696,31 @@ button.dialog-button.cancelar:hover {
   border: 1px solid #8b1414;
   color: #e87070;
   text-transform: uppercase;
+  font-size: .9rem;
 }
 
 .tag-habitat {
   background: rgba(30, 80, 30, 0.35);
   border: 1px solid #2d6b2d;
   color: #7ec87e;
+  font-size: .9rem;
 }
 
 .tag-sm {
   background: rgba(80, 60, 20, 0.35);
   border: 1px solid #7a5c1a;
   color: #d4a843;
+  font-size: .9rem;
 }
 
 .tag-tl {
   background: rgba(20, 50, 100, 0.35);
   border: 1px solid #1a3a7a;
   color: #6ab0e8;
+  font-size: .9rem;
 }
 
-/* Inputs de edição das tags — compactos, abaixo das tags */
+/* Inputs de ediÃ§Ã£o das tags â€” compactos, abaixo das tags */
 .monster-tag-inputs {
   display: flex;
   gap: 8px;
@@ -1719,9 +2770,9 @@ button.dialog-button.cancelar:hover {
 
 .tag-input-small { flex-shrink: 0; }
 
-/* ══════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    GURPS 4e SHOP
-══════════════════════════════════════════════ */
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 .gurps4e-shop-window .window-content { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 
 .gurps4e-shop {
@@ -1732,7 +2783,7 @@ button.dialog-button.cancelar:hover {
   background: var(--color-bg, #1a1a1a);
 }
 
-/* ── Barra superior ── */
+/* â”€â”€ Barra superior â”€â”€ */
 .shop-topbar {
   display: flex;
   align-items: center;
@@ -1806,7 +2857,7 @@ button.dialog-button.cancelar:hover {
 }
 .shop-recarregar:hover { color: var(--gurps-gold,#c9a227); border-color: var(--gurps-gold,#c9a227); }
 
-/* ── Barra do personagem ── */
+/* â”€â”€ Barra do personagem â”€â”€ */
 .shop-ator-bar {
   display: flex;
   align-items: center;
@@ -1829,7 +2880,7 @@ button.dialog-button.cancelar:hover {
   font-size: 0.85em;
 }
 
-/* ── Lista de itens ── */
+/* â”€â”€ Lista de itens â”€â”€ */
 .shop-lista-wrap {
   flex: 1;
   overflow-y: auto;
@@ -1855,7 +2906,7 @@ button.dialog-button.cancelar:hover {
   font-weight: normal;
 }
 
-/* ── Linha de item ── */
+/* â”€â”€ Linha de item â”€â”€ */
 .shop-item-row {
   display: grid;
   grid-template-columns: 36px 1fr auto auto auto;
@@ -1963,9 +3014,9 @@ button.dialog-button.cancelar:hover {
 .shop-lista-wrap::-webkit-scrollbar-track { background: transparent; }
 .shop-lista-wrap::-webkit-scrollbar-thumb { background: rgba(201,162,39,0.3); border-radius: 3px; }
 
-/* ═══════════════════════════════════════════════════════
-   LOJA DE ITENS — GURPS 4e Shop
-   ═══════════════════════════════════════════════════════ */
+/* 
+   LOJA DE ITENS â€” GURPS 4e Shop
+*/
 
 .gurps4e-shop .window-content {
   padding: 0;
@@ -1983,7 +3034,7 @@ button.dialog-button.cancelar:hover {
   font-size: 0.88em;
 }
 
-/* ── Topo ── */
+/* Topo  */
 .shop-topo {
   display: flex;
   align-items: center;
@@ -2058,7 +3109,7 @@ button.dialog-button.cancelar:hover {
 }
 .shop-busca-clear:hover { color: #eee; }
 
-/* ── Abas ── */
+/* â”€â”€ Abas â”€â”€ */
 .shop-abas {
   display: flex;
   gap: 0;
@@ -2086,7 +3137,7 @@ button.dialog-button.cancelar:hover {
   background: rgba(201,162,39,0.07);
 }
 
-/* ── Grade de Cards ── */
+/* â”€â”€ Grade de Cards â”€â”€ */
 .shop-grade-wrap {
   flex: 1;
   overflow-y: auto;
@@ -2098,7 +3149,7 @@ button.dialog-button.cancelar:hover {
   gap: 10px;
 }
 
-/* ── Card ── */
+/* â”€â”€ Card â”€â”€ */
 .shop-card {
   background: rgba(255,255,255,0.04);
   border: 1px solid rgba(255,255,255,0.09);
@@ -2211,7 +3262,7 @@ button.dialog-button.cancelar:hover {
 }
 .shop-comprar:active { transform: scale(0.97); }
 
-/* ── Tooltip ── */
+/* â”€â”€ Tooltip â”€â”€ */
 .shop-tooltip {
   position: fixed;
   z-index: 9999;
@@ -2235,7 +3286,7 @@ button.dialog-button.cancelar:hover {
   font-size: 1.1em;
 }
 
-/* ── Botão Loja na ficha ── */
+/* â”€â”€ BotÃ£o Loja na ficha â”€â”€ */
 .btn-abrir-loja {
   margin-left: auto;
   background: rgba(201,162,39,0.2);
@@ -2251,7 +3302,7 @@ button.dialog-button.cancelar:hover {
 }
 .btn-abrir-loja:hover { background: rgba(201,162,39,0.4); }
 
-/* ===== PADRONIZAÇÃO DAS TAGS DA FICHA DE ITEM ===== */
+/* ===== PADRONIZAÃ‡ÃƒO DAS TAGS DA FICHA DE ITEM ===== */
 .gurps4e-item-sheet .item-tags,
 .gurps4e-item-sheet .item-meta-tags {
   display: flex;
@@ -2291,7 +3342,7 @@ button.dialog-button.cancelar:hover {
     0 0 5px rgba(0, 0, 0, 0.22);
 }
 
-/* ── Barra de dinheiro na aba itens ── */
+/*  Barra de dinheiro na aba itens  */
 .itens-dinheiro-bar {
   display: flex;
   align-items: center;
@@ -2316,7 +3367,11 @@ button.dialog-button.cancelar:hover {
 }
 .dinheiro-campo label { color: var(--gurps-muted, #aaa); white-space: nowrap; }
 
-/* ── Seções de itens ── */
+/* Seção de itens */
+.sheet.item {
+  background: #1d1207;
+}
+
 .itens-secao {
   margin-bottom: 8px;
   border: 1px solid rgba(255,255,255,0.07);
@@ -2423,33 +3478,33 @@ button.dialog-button.cancelar:hover {
   color: #9090d0;
 }
 
-/* Atributo base (perícia) */
+/* Atributo base (perÃ­cia) */
 .tag-atributo {
   background: rgba(10, 80, 60, 0.35);
   border: 1px solid #0a5a40;
   color: #60c0a0;
 }
 
-/* Dificuldade (perícia) */
+/* Dificuldade (perÃ­cia) */
 .tag-dificuldade {
   background: rgba(80, 40, 10, 0.35);
   border: 1px solid #6a3010;
   color: #d09060;
 }
 
-/* Descrição do item */
+/* DescriÃ§Ã£o do item */
 .item-description {
   font-size: 0.82em;
   color: var(--gurps-muted, #aaa);
   line-height: 1.5;
-  white-space: pre-wrap;
+  white-space: normal;
   margin-top: 4px;
   max-height: 120px;
   overflow-y: auto;
   padding-right: 4px;
 }
 
-/* ===== PADRONIZAÇÃO FINAL DAS TAGS DA FICHA DE ITEM ===== */
+/* ===== PADRONIZAÃ‡ÃƒO FINAL DAS TAGS DA FICHA DE ITEM ===== */
 .gurps4e-item-sheet .item-tags,
 .gurps4e-item-sheet .item-meta-tags {
   display: flex;
@@ -2487,4 +3542,9 @@ button.dialog-button.cancelar:hover {
   box-shadow:
     inset 0 0 5px rgba(255, 255, 255, 0.035),
     0 0 5px rgba(0, 0, 0, 0.22);
+}
+
+button.gs-btn-icon.item-edit, button.gs-btn-icon.item-delete, button.gs-btn-icon.item-to-chat {
+  width: 32px;
+  height: 32px;
 }

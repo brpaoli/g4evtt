@@ -4,6 +4,14 @@
 
 import { GURPS4eConfig } from "./config.mjs";
 
+function normalizarTexto(valor) {
+  return String(valor ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
 export class GURPS4eItem extends Item {
 
   /** @override */
@@ -61,8 +69,37 @@ export class GURPS4eItem extends Item {
              ?? actor.system?.atributos?.IQ?.value
              ?? 10;
     const pts = Math.max(0, system.pontos_gastos ?? 1);
+    const bonusMagico = this._bonusAptidaoMagica(actor);
 
-    system.nivel_efetivo = IQ + this._pontosParaNivel(pts, "VH");
+    system.nivel_efetivo = IQ + this._pontosParaNivel(pts, "VH") + bonusMagico;
+  }
+
+  _bonusAptidaoMagica(actor) {
+    let bonus = 0;
+
+    actor.items?.forEach(item => {
+      if (item.type !== "vantagem") return;
+
+      const nome = normalizarTexto(item.name);
+      const niveis = Math.max(0, Number(item.system?.niveis) || 0);
+
+      if (nome === "aptidao magica") {
+        bonus = Math.max(bonus, niveis);
+        return;
+      }
+
+      const magery = nome.match(/^magery\s*(\d+)$/);
+      if (magery) {
+        bonus = Math.max(bonus, Number(magery[1]) || 0);
+        return;
+      }
+
+      if (nome === "talento (magico)") {
+        bonus += niveis;
+      }
+    });
+
+    return bonus;
   }
 
   /**

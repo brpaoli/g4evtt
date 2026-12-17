@@ -1,0 +1,22 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="169.496" height="192.622" viewBox="0 0 169.496 192.622" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Attribute Background" filter="url(#filter0_d_0_6)">
+<use xlink:href="#stroke0_0_6" fill="#1B1006" fill-opacity="0.8" shape-rendering="crispEdges"/>
+<mask id="stroke1_0_6" fill="white">
+<use xlink:href="#stroke0_0_6"/>
+</mask>
+<path d="M7.23587 51.6408V126.51C7.23587 131.633 9.94439 136.374 14.3574 138.976L77.3977 176.145C81.933 178.819 87.5628 178.819 92.0981 176.145L155.138 138.976C159.551 136.374 162.26 131.633 162.26 126.51V51.6408C162.26 46.5178 159.551 41.7766 155.138 39.1746L92.098 2.00554C87.5627 -0.668513 81.933 -0.668513 77.3977 2.00554L14.3574 39.1746C9.94439 41.7766 7.23587 46.5178 7.23587 51.6408Z" stroke-width="5.2" stroke="#A88442" shape-rendering="crispEdges" mask="url(#stroke1_0_6)"/>
+</g>
+<defs>
+<filter id="filter0_d_0_6" x="0" y="0" width="169.496" height="192.622" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="7.23587"/>
+<feGaussianBlur stdDeviation="3.61793"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_6"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_6" result="shape"/>
+</filter>
+<path id="stroke0_0_6" d="M77.3977 2.00554C81.933 -0.668513 87.5627 -0.668513 92.098 2.00554L155.138 39.1746C159.551 41.7766 162.26 46.5178 162.26 51.6408V126.51C162.26 131.633 159.551 136.374 155.138 138.976L92.098 176.145C87.5627 178.819 81.933 178.819 77.3977 176.145L14.3574 138.976C9.94439 136.374 7.23587 131.633 7.23587 126.51V51.6408C7.23587 46.5178 9.94439 41.7766 14.3574 39.1746L77.3977 2.00554Z"/>
+</defs>
+</svg>

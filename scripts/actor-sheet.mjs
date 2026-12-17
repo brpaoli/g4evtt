@@ -47,16 +47,10 @@ export class GURPS4eActorSheet extends ActorSheet {
     return foundry.utils.mergeObject(super.defaultOptions, {
       classes: ["gurps4e", "sheet", "actor"],
       template: "systems/gurps4e-sistema/templates/actor/sheet.html",
-      width: 820,
-      height: 700,
-      tabs: [
-        {
-          navSelector: ".sheet-tabs",
-          contentSelector: ".sheet-body",
-          initial: "atributos",
-        },
-      ],
-      dragDrop: [{ dragSelector: ".item-list .item", dropSelector: null }],
+      width: 1050,
+      height: 750,
+      tabs: [],
+      dragDrop: [{ dragSelector: ".item-list .item, .gs-tr, .gs-tr-li, .gs-raca-item", dropSelector: null }],
     });
   }
 
@@ -125,6 +119,9 @@ export class GURPS4eActorSheet extends ActorSheet {
     // Esquiva ajustada por encumbrance
     context.dodgeEff = (system.derivados?.dodge ?? 8) - context.encumbrance.pen;
 
+    // Movimento efetivo (penalizado pelo encumbrance)
+    context.movEfetivo = Math.max(1, (system.derivados?.basicMove ?? 5) - context.encumbrance.pen);
+
     // Colegios de magia agrupados
     context.magiasPorColegio = {};
     context.magias.forEach(m => {
@@ -149,9 +146,18 @@ export class GURPS4eActorSheet extends ActorSheet {
 
     if (!this.isEditable) return;
 
+    // --- Navegação entre páginas ---
+    html.find(".gs-page-btn").click(ev => {
+      const page = ev.currentTarget.dataset.page;
+      html.find(".gs-page").removeClass("active");
+      html.find(`.gs-page[data-page="${page}"]`).addClass("active");
+      html.find(".gs-page-btn").removeClass("active");
+      ev.currentTarget.classList.add("active");
+    });
+
     // --- Popup de detalhes ao clicar na imagem do item ---
     html.find(".item-img-small, .item-img-tiny").click(ev => {
-      const id   = ev.currentTarget.closest(".item, tr.item").dataset.itemId;
+      const id   = ev.currentTarget.closest(".item, tr.item, li.item").dataset.itemId;
       const item = this.actor.items.get(id);
       if (!item) return;
       this._mostrarPopupItem(item);
@@ -201,11 +207,28 @@ html.find(".rolar-atributo").click(ev => {
     });
 
     html.find(".rolar-esquiva").click(() => this.actor.rolarEsquiva());
+    html.find(".rolar-aparar").click(() => this.actor.rolarAparar());
+    html.find(".rolar-bloqueio").click(() => this.actor.rolarBloqueio());
 
     html.find(".rolar-livre").click(() => {
       const alvo  = parseInt(html.find(".rolar-livre-alvo").val()) || 10;
       const label = html.find(".rolar-livre-label").val() || "Rolagem Livre";
       rollVs(alvo, label);
+    });
+
+    // --- Atributos primários: editar valor efetivo preservando bônus gratuitos ---
+    html.find(".atrib-effective-input").change(ev => {
+      const attr = ev.currentTarget.dataset.attr;
+      const atributo = this.actor.system.atributos?.[attr];
+      if (!attr || !atributo) return;
+
+      const valorAtual = Number(atributo.value) || 10;
+      const valorEfetivo = Number(atributo.effective ?? atributo.value) || valorAtual;
+      const bonusGratuito = valorEfetivo - valorAtual;
+      const novoEfetivo = Number(ev.currentTarget.value) || valorEfetivo;
+      const novoValorBase = novoEfetivo - bonusGratuito;
+
+      this.actor.update({ [`system.atributos.${attr}.value`]: novoValorBase });
     });
 
     // --- Abrir compêndio ---
@@ -243,6 +266,14 @@ html.find(".rolar-atributo").click(ev => {
       const id  = li?.dataset.itemId;
       const val = Math.max(1, parseInt(ev.currentTarget.value) || 1);
       this.actor.items.get(id)?.update({ "system.pontos_gastos": val });
+    });
+
+    // --- Níveis de vantagens/desvantagens inline ---
+    html.find(".item-nivel-input").change(ev => {
+      const li = ev.currentTarget.closest(".item");
+      const id = li?.dataset.itemId;
+      const val = Math.max(0, parseInt(ev.currentTarget.value) || 0);
+      this.actor.items.get(id)?.update({ "system.niveis": val });
     });
 
     // --- Quantidade de equipamento ---
@@ -682,42 +713,222 @@ html.find(".rolar-atributo").click(ev => {
   /** @override */
   async _onDropItemCreate(itemData) {
 
-  // Impede múltiplas raças
-  if (itemData.type === "raca") {
+    // Para magias, resolver e adicionar toda a cadeia de pré-requisitos
+    if (itemData.type === "magia") {
+      return this._criarMagiaComPreRequisitos(itemData);
+    }
 
-    const racas = this.actor.items.filter(
-      i => i.type === "raca"
-    );
+    // Impede múltiplas raças
+    if (itemData.type === "raca") {
 
-    if (racas.length > 0) {
-
-      ui.notifications.warn(
-        "O personagem já possui uma raça."
+      const racas = this.actor.items.filter(
+        i => i.type === "raca"
       );
 
-      return;
+      if (racas.length > 0) {
+
+        ui.notifications.warn(
+          "O personagem já possui uma raça."
+        );
+
+        return;
+      }
+    }
+
+    // Cria item
+    const created =
+      await super._onDropItemCreate(itemData);
+
+    // Foundry retorna ARRAY
+    const itemCriado = Array.isArray(created)
+      ? created[0]
+      : created;
+
+    // Aplicar vantagens/desvantagens
+    if (itemCriado?.type === "raca") {
+
+      await this.actor.aplicarRaca(
+        itemCriado
+      );
+    }
+
+    return created;
+  }
+
+  /**
+   * Ao adicionar uma magia, percorre recursivamente a cadeia de
+   * pré-requisitos e adiciona as magias/vantagens faltantes na ficha,
+   * do mais básico ao mais avançado.
+   */
+  async _criarMagiaComPreRequisitos(itemData) {
+    const magiasNaFicha = new Set(
+      this.actor.items
+        .filter(i => i.type === "magia")
+        .map(i => normalizarTexto(i.name))
+    );
+
+    const vantagensNaFicha = new Map(
+      this.actor.items
+        .filter(i => i.type === "vantagem")
+        .map(i => [normalizarTexto(i.name), i])
+    );
+
+    const cadeia = {
+      magias: [],
+      vantagens: new Map(),
+    };
+
+    await this._resolverCadeiaPreRequisitos(
+      itemData.name,
+      itemData.system?.pre_requisitos ?? "",
+      magiasNaFicha,
+      cadeia,
+      new Set()
+    );
+
+    const magiasFaltantes = cadeia.magias.filter(m => !magiasNaFicha.has(normalizarTexto(m.name)));
+    const vantagensFaltantes = [];
+    const vantagensParaAtualizar = [];
+
+    for (const req of cadeia.vantagens.values()) {
+      const itemExistente = vantagensNaFicha.get(normalizarTexto(req.name));
+      const nivelNecessario = Math.max(1, Number(req.nivel) || 1);
+
+      if (!itemExistente) {
+        const data = foundry.utils.deepClone(req.data);
+        if (!data.system) data.system = {};
+        data.system.niveis = Math.max(Number(data.system.niveis) || 1, nivelNecessario);
+        vantagensFaltantes.push(data);
+        continue;
+      }
+
+      const nivelAtual = Math.max(0, Number(itemExistente.system?.niveis) || 0);
+      if (nivelAtual < nivelNecessario) {
+        vantagensParaAtualizar.push({
+          item: itemExistente,
+          nivel: nivelNecessario,
+        });
+      }
+    }
+
+    const faltam = [...vantagensFaltantes, ...magiasFaltantes];
+    const precisaAtualizarVantagem = vantagensParaAtualizar.length > 0;
+
+    if (faltam.length > 0 || precisaAtualizarVantagem) {
+      const listaVantagens = vantagensFaltantes
+        .map(v => `<li><strong>${v.name}</strong> nível ${v.system?.niveis ?? 1}</li>`)
+        .join("");
+      const listaAtualizacoes = vantagensParaAtualizar
+        .map(v => `<li><strong>${v.item.name}</strong> para nível ${v.nivel}</li>`)
+        .join("");
+      const listaMagias = magiasFaltantes
+        .map(m => `<li><strong>${m.name}</strong></li>`)
+        .join("");
+
+      const confirmar = await Dialog.confirm({
+        title: `Pré-requisitos — ${itemData.name}`,
+        content: `
+          <p>A magia <strong>${itemData.name}</strong> exige os seguintes pré-requisitos:</p>
+          ${listaVantagens ? `<p><strong>Vantagens:</strong></p><ul style="margin:8px 0 12px 16px">${listaVantagens}</ul>` : ""}
+          ${listaAtualizacoes ? `<p><strong>Atualizações:</strong></p><ul style="margin:8px 0 12px 16px">${listaAtualizacoes}</ul>` : ""}
+          ${listaMagias ? `<p><strong>Magias:</strong></p><ul style="margin:8px 0 12px 16px">${listaMagias}</ul>` : ""}
+          <p>Deseja adicioná-las automaticamente à ficha?</p>
+        `,
+        yes: () => true,
+        no:  () => false,
+      });
+
+      if (confirmar) {
+        for (const vantagemData of vantagensFaltantes) {
+          await Item.create(vantagemData, { parent: this.actor });
+        }
+
+        for (const atualizacao of vantagensParaAtualizar) {
+          await atualizacao.item.update({ "system.niveis": atualizacao.nivel });
+        }
+
+        for (const magiaData of magiasFaltantes) {
+          await Item.create(magiaData, { parent: this.actor });
+        }
+      }
+    }
+
+    return super._onDropItemCreate(itemData);
+  }
+
+  async _resolverCadeiaPreRequisitos(nomeMagia, preRequisito, naFicha, cadeia, visitados) {
+    if (!preRequisito || preRequisito === "—" || preRequisito === "") return [];
+    const chaveMagia = normalizarTexto(nomeMagia);
+    if (visitados.has(chaveMagia)) return [];
+    visitados.add(chaveMagia);
+
+    const requisitos = preRequisito
+      .split(/,|;| e /i)
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    for (const requisito of requisitos) {
+      const aptidao = this._extrairAptidaoMagica(requisito);
+      if (aptidao) {
+        const doc = await this._buscarVantagemNoCompendio("Aptidão Mágica");
+        if (!doc) continue;
+
+        const chave = normalizarTexto(doc.name);
+        const atual = cadeia.vantagens.get(chave);
+        if (!atual || atual.nivel < aptidao.nivel) {
+          cadeia.vantagens.set(chave, {
+            name: doc.name,
+            nivel: aptidao.nivel,
+            data: doc.toObject(),
+          });
+        }
+        continue;
+      }
+
+      const doc = await this._buscarMagiaNoCompendio(requisito);
+      if (!doc) continue;
+
+      await this._resolverCadeiaPreRequisitos(
+        doc.name,
+        doc.system?.pre_requisitos ?? "",
+        naFicha,
+        cadeia,
+        visitados
+      );
+
+      const chave = normalizarTexto(doc.name);
+      if (!naFicha.has(chave) && !cadeia.magias.some(m => normalizarTexto(m.name) === chave)) {
+        cadeia.magias.push(doc.toObject());
+      }
     }
   }
 
-  // Cria item
-  const created =
-    await super._onDropItemCreate(itemData);
-
-  // Foundry retorna ARRAY
-  const itemCriado = Array.isArray(created)
-    ? created[0]
-    : created;
-
-  // Aplicar vantagens/desvantagens
-  if (itemCriado?.type === "raca") {
-
-    await this.actor.aplicarRaca(
-      itemCriado
-    );
+  async _buscarMagiaNoCompendio(nome) {
+    const pack = game.packs.get("gurps4e-sistema.magias");
+    if (!pack) return null;
+    await pack.getIndex();
+    const alvo = normalizarTexto(nome);
+    const entrada = pack.index.find(e => normalizarTexto(e.name) === alvo);
+    if (!entrada) return null;
+    return pack.getDocument(entrada._id);
   }
 
-  return created;
-}
+  async _buscarVantagemNoCompendio(nome) {
+    const pack = game.packs.get("gurps4e-sistema.vantagens");
+    if (!pack) return null;
+    await pack.getIndex();
+    const alvo = normalizarTexto(nome);
+    const entrada = pack.index.find(e => normalizarTexto(e.name) === alvo);
+    if (!entrada) return null;
+    return pack.getDocument(entrada._id);
+  }
+
+  _extrairAptidaoMagica(texto) {
+    const requisito = normalizarTexto(texto);
+    const match = requisito.match(/\b(?:aptidao magica|magery)\s*(\d+)?\b/);
+    if (!match) return null;
+    return { nivel: Math.max(1, Number(match[1]) || 1) };
+  }
 }
 
 /* ============================================================ */
